@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>REVO PARCEL HTML Premium V2.4</title>
+<title>REVO PARCEL HTML Premium V3.5.5 · Sin aviso en visor</title>
 
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -29,6 +29,9 @@ button{border:0;border-radius:12px;padding:9px 12px;font-weight:800;cursor:point
 button:hover{transform:translateY(-1px);filter:brightness(1.03)}
 button.primary{background:#28a0ff;color:white}
 button.ghost{background:rgba(255,255,255,.14);color:white;border:1px solid rgba(255,255,255,.25)}
+button.quick-toggle{background:rgba(255,255,255,.14);color:white;border:1px solid rgba(255,255,255,.30);box-shadow:0 5px 15px rgba(0,0,0,.12)}
+button.quick-toggle.active{background:#28a0ff;color:white;border-color:rgba(255,255,255,.55);box-shadow:0 0 0 3px rgba(40,160,255,.20),0 6px 18px rgba(0,0,0,.18)}
+button.quick-toggle.active::after{content:"  ON";font-size:10px;letter-spacing:.5px;opacity:.95}
 .layout{display:grid;grid-template-columns:330px 1fr;gap:12px;padding:12px;min-height:0}
 .sidebar{min-height:0;overflow:auto;background:rgba(255,255,255,.74);backdrop-filter:blur(14px);border:1px solid rgba(142,170,219,.55);border-radius:20px;box-shadow:var(--shadow);padding:12px}
 body.dark .sidebar{background:rgba(17,24,39,.84)}
@@ -92,17 +95,219 @@ textarea{height:122px;resize:vertical;font-family:Consolas,"Courier New",monospa
 @media(max-width:1050px){
   .app{height:auto;min-height:100vh}.layout{grid-template-columns:1fr}.preview{height:620px}.topbar{height:auto;align-items:flex-start;padding:12px;gap:8px;flex-direction:column}.actions{justify-content:flex-start}
 }
+
+.manual-diff{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:8px}
+.diffbox{border:1px solid rgba(142,170,219,.55);background:var(--panel2);border-radius:12px;padding:8px;font-size:11px}
+.diffbox b{display:block;color:var(--blue2);font-size:12px;margin-bottom:2px}
+.manual-note{font-size:11px;color:var(--muted);line-height:1.35;margin-top:7px}
+textarea.mini{height:70px}
+
+.plan-title,.north,.legend,.scale-note{cursor:move;user-select:none}
+.plan-title::after,.north::after,.legend::after,.scale-note::after{
+  content:"✣";position:absolute;right:8px;top:5px;color:#0f3b72;font-size:15px;font-weight:900;opacity:.85
+}
+.drag-marker{cursor:move!important}
+
+
+.drag-marker{cursor:move!important;pointer-events:auto!important}
+.drag-marker *{pointer-events:auto!important;cursor:move!important}
+.drag-label-center{transform:translate(-50%,-50%);pointer-events:auto!important}
+.drag-label-top{transform:translate(-50%,-100%);pointer-events:auto!important}
+.drag-label-dist{
+  pointer-events:auto!important;
+}
+.ortho-note{font-size:11px;color:var(--muted);line-height:1.35;margin-top:7px}
+
+
+.move-polygon-active #map{cursor:grab}
+.move-polygon-active #map:active{cursor:grabbing}
+.visual-note{
+  position:absolute;right:18px;top:18px;z-index:850;background:rgba(255,255,255,.94);
+  border:1px solid var(--border);border-radius:999px;padding:6px 11px;color:#0f3b72;
+  font-size:11px;font-weight:900;box-shadow:0 6px 18px rgba(15,59,114,.16);display:none
+}
+.move-polygon-active .visual-note{display:none!important}
+
+.leaflet-tooltip.vertex-label{
+  background:rgba(255,255,255,.98)!important;
+  border:1.5px solid #8EAADB!important;
+  border-radius:10px!important;
+  color:#0f3b72!important;
+  box-shadow:0 3px 10px rgba(15,59,114,.22)!important;
+  font-weight:950!important;
+  padding:3px 7px!important;
+  min-width:22px!important;
+  text-align:center!important;
+}
+.leaflet-tooltip.center-label{
+  background:rgba(255,255,255,.96)!important;
+  border:1.5px solid #8EAADB!important;
+  border-radius:10px!important;
+  color:#0f3b72!important;
+  box-shadow:0 5px 16px rgba(15,59,114,.24)!important;
+  font-weight:950!important;
+  padding:8px 13px!important;
+  min-width:175px!important;
+  line-height:1.15!important;
+}
+.drag-label-center{
+  transform:translate(-50%,-50%)!important;
+  pointer-events:auto!important;
+}
+.drag-label-dist{
+  pointer-events:auto!important;
+}
+.dist-marker{
+  background:rgba(255,255,255,.98)!important;
+  border:1.5px solid #8EAADB!important;
+  color:#0f3b72!important;
+  box-shadow:0 3px 10px rgba(15,59,114,.22)!important;
+  font-weight:950!important;
+}
+.drag-marker{
+  cursor:move!important;
+  pointer-events:auto!important;
+}
+.drag-marker *{
+  cursor:move!important;
+  pointer-events:auto!important;
+}
+
+
+.leaflet-tooltip.vertex-label{
+  background:rgba(255,255,255,.99)!important;
+  border:1.6px solid #8EAADB!important;
+  border-radius:999px!important;
+  color:#0f3b72!important;
+  box-shadow:0 3px 10px rgba(15,59,114,.25)!important;
+  font-weight:950!important;
+  min-width:30px!important;
+  height:26px!important;
+  line-height:18px!important;
+  padding:4px 8px!important;
+  text-align:center!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  white-space:nowrap!important;
+}
+.vertex-label span{
+  display:block!important;
+  padding:0 2px!important;
+  color:#0f3b72!important;
+  font-weight:950!important;
+}
+
+
+body:not(.move-polygon-active) .drag-marker,
+body:not(.move-polygon-active) .drag-marker *,
+body:not(.move-polygon-active) .plan-title,
+body:not(.move-polygon-active) .north,
+body:not(.move-polygon-active) .legend,
+body:not(.move-polygon-active) .scale-note{
+  cursor:default!important;
+}
+
+
+.leaflet-tooltip.center-label{
+  width:var(--center-w, max-content)!important;
+  min-width:var(--center-w, 120px)!important;
+  max-width:var(--center-w, 260px)!important;
+  white-space:normal!important;
+  overflow:visible!important;
+  padding:var(--center-pad-y, 8px) var(--center-pad-x, 13px)!important;
+}
+.center-title-fit{
+  display:block!important;
+  max-width:100%!important;
+  white-space:normal!important;
+  overflow-wrap:anywhere!important;
+  word-break:normal!important;
+  line-height:1.04!important;
+  text-align:center!important;
+}
+.center-title-long{
+  letter-spacing:-.25px!important;
+}
+.center-title-xlong{
+  letter-spacing:-.45px!important;
+}
+.center-metric-line{
+  display:block!important;
+  max-width:100%!important;
+  white-space:nowrap!important;
+  overflow:hidden!important;
+  text-overflow:ellipsis!important;
+}
+
+
+.dist-marker{
+  position:relative!important;
+  left:auto!important;
+  top:auto!important;
+  display:inline-block!important;
+  white-space:nowrap!important;
+  background:rgba(255,255,255,.98)!important;
+  border:1.5px solid #8EAADB!important;
+  border-radius:999px!important;
+  padding:2px 8px!important;
+  color:#0f3b72!important;
+  box-shadow:0 3px 10px rgba(15,59,114,.22)!important;
+  font-weight:950!important;
+  text-align:center!important;
+  transform-origin:center center!important;
+}
+.dist-anchor{
+  position:relative!important;
+  left:0!important;
+  top:0!important;
+  width:0!important;
+  height:0!important;
+  overflow:visible!important;
+  transform:none!important;
+  pointer-events:auto!important;
+}
+.dist-anchor .dist-marker{
+  position:absolute!important;
+  left:0!important;
+  top:0!important;
+  display:block!important;
+  transform-origin:center center!important;
+}
+
+.capture-freeze *,
+.capture-freeze *::before,
+.capture-freeze *::after{
+  transition:none!important;
+  animation:none!important;
+  caret-color:transparent!important;
+}
+.capture-fixed-label-layer{
+  position:absolute!important;
+  inset:0!important;
+  z-index:620!important;
+  pointer-events:none!important;
+  overflow:visible!important;
+  contain:none!important;
+}
+.capture-fixed-label-layer .leaflet-tooltip,
+.capture-fixed-label-layer .dist-marker{
+  pointer-events:none!important;
+  margin:0!important;
+  visibility:visible!important;
+}
+
 </style>
 </head>
 <body>
 <div class="app">
 <header class="topbar">
-  <div class="brand"><div class="logo">RP</div><div>REVO PARCEL <small>Premium V2.4 · Cálculo área preciso AutoCAD </small></div></div>
+  <div class="brand"><div class="logo">RP</div><div>REVO PARCEL <small>Premium V3.5.5 · Sin aviso en visor </small></div></div>
   <div class="actions">
     <button class="ghost" onclick="loadExample()">Ejemplo</button>
     <button class="ghost" onclick="toggleTheme()">Claro/Oscuro</button>
-    <button class="primary" onclick="generateParcel()">Actualizar</button>
-    <button onclick="fitParcel()">Ajustar</button><button onclick="zoomToParcelMax()">Acercar área</button><button onclick="forceSatelliteOverZoom()">Sobre-zoom</button>
+    <button class="primary" onclick="generateParcel()">Recalcular</button>
+    <button onclick="fitParcel()">Ajustar</button><button id="quickMovePolygonBtn" class="quick-toggle" onclick="toggleMovePolygonQuick()" title="Activar/desactivar mover polígono visual">🖱️ Mover polígono</button><button onclick="resetAllLabelPositions()">Reset etiquetas</button><button onclick="zoomToParcelMax()">Acercar área</button><button onclick="forceSatelliteOverZoom()">Sobre-zoom</button>
     <button onclick="copyCapture()">📋 Captura Informe</button>
     <button onclick="downloadPNG(1)">PNG HD</button>
     <button onclick="downloadPNG(2)">PNG 4K</button>
@@ -115,7 +320,7 @@ textarea{height:122px;resize:vertical;font-family:Consolas,"Courier New",monospa
   <h3>📌 Informe</h3>
   <div class="grid2">
     <div><label>Área</label><input id="areaName" value="AREA_001"></div>
-    <div><label>Perfil</label><select id="profile" onchange="applyProfile()"><option>Topografía</option><option>SUNARP</option><option>MTC</option><option>Minería</option><option>Geología</option></select></div>
+    <div><label>Perfil</label><select id="profile" onchange="refreshAllLive(this.id,true)"><option>Topografía</option><option>SUNARP</option><option>MTC</option><option>Minería</option><option>Geología</option></select></div>
   </div>
   <label>Proyecto</label><input id="projectName" value="Levantamiento topográfico para informe técnico">
   <div class="grid2">
@@ -132,18 +337,62 @@ B,500049,8500020
 C,500105,8500060
 D,500090,8500103
 E,500010,8500080</textarea>
+  <button style="width:100%;margin-top:8px;background:#fee2e2;color:#991b1b" onclick="clearCoordinates()">🧹 Limpiar coordenadas</button>
+</section>
+
+<section class="card">
+  <h3>📐 Valores AutoCAD</h3>
+  <div class="checks">
+    <label class="check"><input type="radio" name="valueMode" id="modeAuto" value="auto" checked onchange="refreshAllLive('modeAuto',true)"> Automático</label>
+    <label class="check"><input type="radio" name="valueMode" id="modeManual" value="manual" onchange="refreshAllLive('modeManual',true)"> Manual AutoCAD</label>
+  </div>
+  <div class="grid2">
+    <div><label>Área m² manual</label><input id="manualAreaM2" type="number" step="0.000001" placeholder="Ej. 6212.55"></div>
+    <div><label>Área ha manual</label><input id="manualAreaHa" type="number" step="0.000001" placeholder="Ej. 0.621255"></div>
+  </div>
+  <div class="grid2">
+    <div><label>Perímetro manual</label><input id="manualPerimeter" type="number" step="0.000001" placeholder="Ej. 331.15"></div>
+    <div><label>Código opcional</label><input id="parcelCode" placeholder="LOTE-01 / PREDIO-001"></div>
+  </div>
+  <label>Pegar valores desde AutoCAD</label>
+  <textarea id="acadPaste" class="mini" placeholder="Área = 6212.55&#10;Perímetro = 331.15"></textarea>
+  <button style="width:100%;margin-top:8px" onclick="parseAutoCADValues()">📋 Leer valores AutoCAD</button>
+  <div class="manual-diff">
+    <div class="diffbox"><b>Área Δ</b><span id="diffArea">0.00 m²</span></div>
+    <div class="diffbox"><b>Perímetro Δ</b><span id="diffPer">0.00 m</span></div>
+  </div>
+  <div class="manual-note">La captura mostrará los valores finales seleccionados. En modo manual, la app conserva el polígono y usa los valores oficiales de AutoCAD.</div>
 </section>
 
 <section class="card">
   <h3>🗺️ Plano</h3>
   <div class="grid2">
-    <div><label>Fondo</label><select id="baseMap" onchange="setBaseMap()"><option value="gxyz" selected>Satélite Google</option><option value="gy">Híbrido Google</option><option value="gr">Mapa Google</option><option value="gt">Terreno Google</option><option value="gh">Etiquetas Google</option><option value="sat">Satélite Esri</option><option value="osm">OpenStreetMap</option><option value="topo">Topográfico</option><option value="blank">Blanco técnico</option></select></div>
-    <div><label>Escala textos</label><select id="labelScale" onchange="refreshLabels()"><option value="auto" selected>Automática</option><option value="small">Pequeña</option><option value="normal">Normal</option><option value="large">Grande</option></select></div>
+    <div><label>Fondo</label><select id="baseMap" onchange="refreshAllLive(this.id,true)"><option value="gxyz" selected>Satélite Google</option><option value="gy">Híbrido Google</option><option value="gr">Mapa Google</option><option value="gt">Terreno Google</option><option value="gh">Etiquetas Google</option><option value="sat">Satélite Esri</option><option value="osm">OpenStreetMap</option><option value="topo">Topográfico</option><option value="blank">Blanco técnico</option></select></div>
+    <div><label>Escala textos</label><select id="labelScale" onchange="refreshAllLive(this.id,true)"><option value="auto" selected>Automática</option><option value="small">Pequeña</option><option value="normal">Normal</option><option value="large">Grande</option></select></div>
   </div>
   <div class="grid2">
     <div><label>Margen encuadre</label><input id="fitPadding" type="number" min="10" max="160" value="8" onchange="fitParcel()"></div>
-    <div><label>Separación texto</label><input id="labelOffset" type="number" min="-30" max="30" value="0" onchange="refreshLabels()"></div></div><div class="grid2"><div><label>Escala 1:N</label><input id="targetScale" type="number" min="50" max="100000" value="250"></div><div><label>Aplicar escala</label><button style="width:100%;padding:9px 10px" onclick="applyTargetScale()">Aplicar 1:N</button></div></div><div class="grid2"><div><label>Decimales área m²</label><input id="areaDecimals" type="number" min="0" max="6" value="2"></div><div><label>Decimales perímetro</label><input id="perDecimals" type="number" min="0" max="6" value="2"></div>
+    <div><label>Separación texto</label><input id="labelOffset" type="number" min="-30" max="30" value="0" onchange="refreshAllLive(this.id,true)"></div></div><div class="grid2"><div><label>Escala 1:N</label><input id="targetScale" type="number" min="50" max="100000" value="250"></div><div><label>Aplicar escala</label><button style="width:100%;padding:9px 10px" onclick="applyTargetScale()">Aplicar 1:N</button></div></div><div class="grid2"><div><label>Decimales área m²</label><input id="areaDecimals" type="number" min="0" max="6" value="2"></div><div><label>Decimales perímetro</label><input id="perDecimals" type="number" min="0" max="6" value="2"></div>
   </div>
+</section>
+
+<section class="card">
+  <h3>🛰️ Ortofoto local</h3>
+  <label>Imagen base local PNG/JPG/WebP</label>
+  <input id="orthoFile" type="file" accept=".png,.jpg,.jpeg,.webp,.tif,.tiff,.ecw,image/*">
+  <div class="grid2">
+    <div><label>Este mínimo</label><input id="orthoMinE" type="number" step="0.001" placeholder="Ej. 593350"></div>
+    <div><label>Norte mínimo</label><input id="orthoMinN" type="number" step="0.001" placeholder="Ej. 8542000"></div>
+  </div>
+  <div class="grid2">
+    <div><label>Este máximo</label><input id="orthoMaxE" type="number" step="0.001" placeholder="Ej. 593520"></div>
+    <div><label>Norte máximo</label><input id="orthoMaxN" type="number" step="0.001" placeholder="Ej. 8542150"></div>
+  </div>
+  <div class="grid2">
+    <button onclick="loadLocalOrthophoto()">Cargar ortofoto</button>
+    <button onclick="removeLocalOrthophoto()">Quitar ortofoto</button>
+  </div>
+  <div class="ortho-note">Para ECW: conviértelo primero a PNG/JPG/GeoTIFF renderizado y coloca el encuadre UTM. El navegador no lee ECW nativo directamente.</div>
 </section>
 
 <section class="card">
@@ -167,25 +416,27 @@ E,500010,8500080</textarea>
     <div><label>Relleno</label><input id="fillColor" type="color" value="#216EA3"></div>
   </div>
   <div class="grid2">
-    <div><label>Modo relleno</label><select id="fillMode" onchange="generateParcel()"><option value="solid">Color transparente</option><option value="none">Sin relleno</option></select></div>
+    <div><label>Modo relleno</label><select id="fillMode" onchange="refreshAllLive(this.id,true)"><option value="solid">Color transparente</option><option value="none">Sin relleno</option></select></div>
     <div><label>Transparencia rápida</label><select id="fillPreset" onchange="applyFillPreset()"><option value="">Manual</option><option value="0">0% Sin relleno</option><option value="0.10">10%</option><option value="0.18" selected>18%</option><option value="0.35">35%</option><option value="0.50">50%</option></select></div>
   </div>
   <div class="grid3">
-    <div><label>Tipo</label><select id="lineType" onchange="generateParcel()"><option value="solid">Continua</option><option value="dash">Segmentada</option><option value="dot">Punteada</option><option value="dashdot">Trazo-punto</option><option value="double">Doble visual</option></select></div>
-    <div><label>Grosor</label><input id="lineWeight" type="number" min="1" max="10" value="4" onchange="generateParcel()"></div>
-    <div><label>Opacidad</label><input id="fillOpacity" type="number" min="0" max="1" step="0.05" value="0.18" onchange="generateParcel()"></div>
+    <div><label>Tipo</label><select id="lineType" onchange="refreshAllLive(this.id,true)"><option value="solid">Continua</option><option value="dash">Segmentada</option><option value="dot">Punteada</option><option value="dashdot">Trazo-punto</option><option value="double">Doble visual</option></select></div>
+    <div><label>Grosor</label><input id="lineWeight" type="number" min="1" max="10" value="4" onchange="refreshAllLive(this.id,true)"></div>
+    <div><label>Opacidad</label><input id="fillOpacity" type="number" min="0" max="1" step="0.05" value="0.18" onchange="refreshAllLive(this.id,true)"></div>
   </div>
 </section>
 
 <section class="card">
   <h3>⚙️ Visibilidad</h3>
   <div class="checks">
-    <label class="check"><input type="checkbox" id="showDist" checked onchange="refreshLabels()"> Distancias</label>
-    <label class="check"><input type="checkbox" id="showCenter" checked onchange="refreshLabels()"> Centro</label>
-    <label class="check"><input type="checkbox" id="showVertices" checked onchange="refreshLabels()"> Vértices</label>
-    <label class="check"><input type="checkbox" id="showNorth" checked onchange="refreshOverlays()"> Norte</label>
-    <label class="check"><input type="checkbox" id="showLegend" checked onchange="refreshOverlays()"> Leyenda</label>
-    <label class="check"><input type="checkbox" id="showScale" onchange="refreshOverlays()"> Escala</label>
+    <label class="check"><input type="checkbox" id="showDist" checked onchange="refreshAllLive(this.id,true)"> Distancias</label>
+    <label class="check"><input type="checkbox" id="showCenter" checked onchange="refreshAllLive(this.id,true)"> Centro</label>
+    <label class="check"><input type="checkbox" id="showVertices" checked onchange="refreshAllLive(this.id,true)"> Vértices</label>
+    <label class="check"><input type="checkbox" id="showNorth" checked onchange="refreshAllLive(this.id,true)"> Norte</label>
+    <label class="check"><input type="checkbox" id="showLegend" checked onchange="refreshAllLive(this.id,true)"> Leyenda</label>
+    <label class="check"><input type="checkbox" id="showScale" onchange="refreshAllLive(this.id,true)"> Escala</label>
+    <label class="check"><input type="checkbox" id="movePolygonMode"> Mover polígono</label>
+    <label class="check"><button style="width:100%;padding:7px 8px" onclick="resetVisualPolygon()">Reset visual</button></label>
   </div>
 </section>
 
@@ -197,7 +448,7 @@ E,500010,8500080</textarea>
   <div class="plan-sheet" id="captureArea">
     <div class="mapwrap">
       <div id="blankCanvas"></div>
-      <div id="map"></div>
+      <div id="map"></div><div class="visual-note" id="visualNote" style="display:none!important">🖱️ Modo mover polígono visual activo</div>
       <div class="plan-title" id="planTitle">AREA_001<small>Plano de ubicación y delimitación</small></div>
       <div class="north" id="northBox"><div>N</div><div class="arrow">↑</div></div>
       <div class="zoom-hud" id="zoomHud"><b>Zoom:</b> <span id="zoomNow">-</span> / <span id="zoomMax">22</span><br><small id="zoomQuality">Satélite listo</small><div class="zoom-bar"><div class="zoom-fill" id="zoomFill"></div></div></div>
@@ -216,7 +467,9 @@ E,500010,8500080</textarea>
 </div>
 
 <script>
-let map,layers={},activeLayer=null,parcelLayer=null,outerLayer=null,pointLayer=null,labelLayer=null,distanceLayer=null,currentRows=[],currentArea=0,currentPer=0;
+/* V3.5.5: Aviso flotante "Arrastra las etiquetas..." eliminado del visor.
+   Las funciones de arrastrar etiquetas/elementos se mantienen intactas. */
+let map,layers={},activeLayer=null,parcelLayer=null,outerLayer=null,pointLayer=null,labelLayer=null,distanceLayer=null,localOrthophotoLayer=null,currentRows=[],currentArea=0,currentPer=0,labelPositions={},visualOffsetE=0,visualOffsetN=0,polygonDrag=null,coordPasteBusy=false,lastGeometryKey="";
 const profiles={
  "Topografía":{line:"#216EA3",fill:"#216EA3"},
  "SUNARP":{line:"#1f2937",fill:"#64748b"},
@@ -227,34 +480,236 @@ const profiles={
 function init(){
  document.getElementById("dateBox").value=new Date().toLocaleDateString("es-PE");
  map=L.map("map",{zoomControl:true,preferCanvas:true,maxZoom:24,zoomSnap:.25,zoomDelta:.5,wheelPxPerZoomLevel:55}).setView([-12.05,-77.04],16);
- layers.osm=L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:24,maxNativeZoom:19,crossOrigin:true,attribution:""});
- layers.sat=L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",{maxZoom:24,maxNativeZoom:19,crossOrigin:true,attribution:""});
- layers.gxyz=L.tileLayer("https://mt1.google.com/vt/lyrs=s&x={x}&y={y}&z={z}",{maxZoom:24,maxNativeZoom:21,crossOrigin:true,attribution:""});
- layers.gy=L.tileLayer("https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}",{maxZoom:24,maxNativeZoom:21,crossOrigin:true,attribution:""});
- layers.gr=L.tileLayer("https://mt1.google.com/vt/lyrs=r&x={x}&y={y}&z={z}",{maxZoom:24,maxNativeZoom:21,crossOrigin:true,attribution:""});
- layers.gt=L.tileLayer("https://mt1.google.com/vt/lyrs=t&x={x}&y={y}&z={z}",{maxZoom:24,maxNativeZoom:21,crossOrigin:true,attribution:""});
- layers.gh=L.tileLayer("https://mt1.google.com/vt/lyrs=h&x={x}&y={y}&z={z}",{maxZoom:24,maxNativeZoom:21,crossOrigin:true,attribution:""});
- layers.topo=L.tileLayer("https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png",{maxZoom:24,maxNativeZoom:17,crossOrigin:true,attribution:""});
+ layers.osm=L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:24,maxNativeZoom:19,crossOrigin:false,attribution:""});
+ layers.sat=L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",{maxZoom:24,maxNativeZoom:19,crossOrigin:false,attribution:""});
+ layers.gxyz=L.tileLayer("https://mt1.google.com/vt/lyrs=s&x={x}&y={y}&z={z}",{maxZoom:24,maxNativeZoom:21,crossOrigin:false,attribution:""});
+ layers.gy=L.tileLayer("https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}",{maxZoom:24,maxNativeZoom:21,crossOrigin:false,attribution:""});
+ layers.gr=L.tileLayer("https://mt1.google.com/vt/lyrs=r&x={x}&y={y}&z={z}",{maxZoom:24,maxNativeZoom:21,crossOrigin:false,attribution:""});
+ layers.gt=L.tileLayer("https://mt1.google.com/vt/lyrs=t&x={x}&y={y}&z={z}",{maxZoom:24,maxNativeZoom:21,crossOrigin:false,attribution:""});
+ layers.gh=L.tileLayer("https://mt1.google.com/vt/lyrs=h&x={x}&y={y}&z={z}",{maxZoom:24,maxNativeZoom:21,crossOrigin:false,attribution:""});
+ layers.topo=L.tileLayer("https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png",{maxZoom:24,maxNativeZoom:17,crossOrigin:false,attribution:""});
  activeLayer=layers.gxyz.addTo(map);
  map.on("zoomend moveend",()=>{refreshLabels();updateZoomHud();updateScaleBar();cleanMapTitleNoise();});
- syncFillMode();generateParcel();updateZoomHud();bindRealtimeUpdates();
+ map.on("mousemove",handlePolygonVisualMouseMove);
+ map.on("mouseup",handlePolygonVisualMouseUp);
+ syncFillMode();generateParcel();updateZoomHud();bindRealtimeUpdates();initMovableOverlays();updateQuickMoveButton();
 }
 function setupProj(){proj4.defs("EPSG:32717","+proj=utm +zone=17 +south +datum=WGS84 +units=m +no_defs");proj4.defs("EPSG:32718","+proj=utm +zone=18 +south +datum=WGS84 +units=m +no_defs");proj4.defs("EPSG:32719","+proj=utm +zone=19 +south +datum=WGS84 +units=m +no_defs")}
 function epsgCode(){return"EPSG:"+document.getElementById("zone").value}
 function toLatLng(r){const p=proj4(epsgCode(),"EPSG:4326",[r.e,r.n]);return[p[1],p[0]]}
 function letterName(i){let s="",n=i;do{s=String.fromCharCode(65+(n%26))+s;n=Math.floor(n/26)-1}while(n>=0);return s}
 function parseCoords(){const raw=document.getElementById("coordInput").value.trim().split(/\n+/).map(x=>x.trim()).filter(Boolean),rows=[];raw.forEach((line,i)=>{let parts=line.replace(/;/g,",").replace(/\t/g,",").split(",").map(x=>x.trim()).filter(Boolean);if(parts.length<3)parts=line.split(/\s+/).filter(Boolean);let name,e,n;if(parts.length>=3&&isNaN(Number(parts[0]))){name=parts[0];e=parseFloat(normalizeNumberText(parts[1]));n=parseFloat(normalizeNumberText(parts[2]))}else{name=letterName(i);e=parseFloat(normalizeNumberText(parts[0]));n=parseFloat(normalizeNumberText(parts[1]))}if(Number.isFinite(e)&&Number.isFinite(n))rows.push({name,e,n})});return rows}
+function geometryKey(rows){
+ return rows.map(r=>`${r.name}|${Number(r.e).toFixed(4)}|${Number(r.n).toFixed(4)}`).join(";");
+}
 function getAreaDecimals(){return Math.max(0,Math.min(6,parseInt(document.getElementById("areaDecimals")?.value ?? 2)));}
 function getPerDecimals(){return Math.max(0,Math.min(6,parseInt(document.getElementById("perDecimals")?.value ?? 2)));}
 function fmtNumber(v,dec=2){
  return Number(v).toLocaleString("es-PE",{minimumFractionDigits:dec,maximumFractionDigits:dec});
 }
+
+function cleanNumericText(v){
+ if(v===null || v===undefined) return NaN;
+ let s=String(v).trim();
+ if(s==="" || s==="-" || s==="." || s==="," || s==="-." || s==="-,") return NaN;
+ s=s.replace(/[^\d,.\-]/g,"");
+ if(s.includes(",") && s.includes(".")){
+   if(s.lastIndexOf(",")>s.lastIndexOf(".")) s=s.replace(/\./g,"").replace(",",".");
+   else s=s.replace(/,/g,"");
+ }else if(s.includes(",")){
+   s=s.replace(",",".");
+ }
+ const n=parseFloat(s);
+ return Number.isFinite(n) ? n : NaN;
+}
+function getValueMode(){
+ return document.getElementById("modeManual")?.checked ? "manual" : "auto";
+}
+function getFinalMetrics(){
+ const decA=getAreaDecimals(), decP=getPerDecimals();
+ let area=Number.isFinite(currentArea)?currentArea:0;
+ let per=Number.isFinite(currentPer)?currentPer:0;
+ let ha=area/10000, source="auto";
+ if(getValueMode()==="manual"){
+   const ma=cleanNumericText(document.getElementById("manualAreaM2")?.value);
+   const mh=cleanNumericText(document.getElementById("manualAreaHa")?.value);
+   const mp=cleanNumericText(document.getElementById("manualPerimeter")?.value);
+   if(Number.isFinite(ma)) area=ma;
+   if(Number.isFinite(mh)) ha=mh; else ha=area/10000;
+   if(Number.isFinite(mp)) per=mp;
+   source="manual";
+ }
+ if(!Number.isFinite(area)) area=0;
+ if(!Number.isFinite(ha)) ha=area/10000;
+ if(!Number.isFinite(per)) per=0;
+ return {area,ha,per,source,areaText:fmtNumber(area,decA),haText:Number(ha).toFixed(6),perText:fmtNumber(per,decP)};
+}
+function updateDiffs(){
+ const ma=cleanNumericText(document.getElementById("manualAreaM2")?.value);
+ const mp=cleanNumericText(document.getElementById("manualPerimeter")?.value);
+ const da=Number.isFinite(ma)?ma-currentArea:0;
+ const dp=Number.isFinite(mp)?mp-currentPer:0;
+ const daEl=document.getElementById("diffArea");
+ const dpEl=document.getElementById("diffPer");
+ if(daEl){ daEl.textContent=(da>=0?"+":"")+fmtNumber(da,getAreaDecimals())+" m²"; daEl.style.color=Math.abs(da)>0.01?"#b45309":"var(--muted)"; }
+ if(dpEl){ dpEl.textContent=(dp>=0?"+":"")+fmtNumber(dp,getPerDecimals())+" m"; dpEl.style.color=Math.abs(dp)>0.01?"#b45309":"var(--muted)"; }
+}
+function parseAutoCADValues(){
+ const t=document.getElementById("acadPaste")?.value || "";
+ const nums=[...t.matchAll(/[-+]?\d+(?:[.,]\d+)?/g)].map(m=>cleanNumericText(m[0])).filter(Number.isFinite);
+ const low=t.toLowerCase();
+ if(nums.length){
+   const areaMatch=t.match(/(?:area|área)[^\d\-+]*([-+]?\d+(?:[.,]\d+)?)/i);
+   const perMatch=t.match(/(?:per[ií]metro|perimeter|longitud)[^\d\-+]*([-+]?\d+(?:[.,]\d+)?)/i);
+   if(areaMatch) document.getElementById("manualAreaM2").value=cleanNumericText(areaMatch[1]);
+   else document.getElementById("manualAreaM2").value=nums[0];
+   if(perMatch) document.getElementById("manualPerimeter").value=cleanNumericText(perMatch[1]);
+   else if(nums.length>1) document.getElementById("manualPerimeter").value=nums[1];
+   const a=cleanNumericText(document.getElementById("manualAreaM2").value);
+   if(Number.isFinite(a)) document.getElementById("manualAreaHa").value=(a/10000).toFixed(6);
+   document.getElementById("modeManual").checked=true;
+   updateDiffs();
+   refreshAllLive("manualAutoCAD",true);
+   setStatus("Valores AutoCAD leídos y aplicados al modo manual.");
+ }
+}
+function refreshFinalMetricsText(){
+ updateDiffs();
+ const m=getFinalMetrics();
+ const code=(document.getElementById("parcelCode")?.value||"").trim();
+ const areaName=document.getElementById("areaName")?.value||"AREA";
+ const title=code ? `${code} · ${areaName}` : areaName;
+ const legend=document.getElementById("legendInfo");
+ if(legend) legend.textContent=`Área: ${m.areaText} m² · Perímetro: ${m.perText} m`;
+ const plan=document.getElementById("planTitle");
+ if(plan){
+   const proj=document.getElementById("projectName").value||"Plano de ubicación y delimitación";
+   plan.innerHTML=`${title}<small>${proj}</small>`;
+ }
+ return {m,title};
+}
+
 function normalizeNumberText(s){
  // Acepta 500000.123 o 500000,123 cuando viene con separador claro.
  if(typeof s!=="string") return s;
  s=s.trim();
  if(/^\d+,\d+$/.test(s)) return s.replace(",",".");
  return s;
+}
+
+
+function toLatLngVisual(r){
+ const shifted={e:r.e+visualOffsetE,n:r.n+visualOffsetN};
+ return toLatLng(shifted);
+}
+function latLngToUtm(latlng){
+ const p=proj4("EPSG:4326",epsgCode(),[latlng.lng,latlng.lat]);
+ return {e:p[0],n:p[1]};
+}
+function shiftedLatLngByMeters(latlng,de,dn){
+ const u=latLngToUtm(latlng);
+ const p=proj4(epsgCode(),"EPSG:4326",[u.e+de,u.n+dn]);
+ return L.latLng(p[1],p[0]);
+}
+function shiftSavedLabelPositions(de,dn){
+ Object.keys(labelPositions).forEach(k=>{
+   const ll=L.latLng(labelPositions[k].lat,labelPositions[k].lng);
+   const nll=shiftedLatLngByMeters(ll,de,dn);
+   labelPositions[k]={lat:nll.lat,lng:nll.lng};
+ });
+}
+function resetVisualPolygon(){
+ visualOffsetE=0;
+ visualOffsetN=0;
+ labelPositions={};
+ polygonDrag=null;
+ generateParcel();
+ setStatus("Posición visual del polígono restablecida a coordenadas reales.");
+}
+function resetVisualStateForNewCoordinates(){
+ // Cuando se pegan o cambian coordenadas, el desplazamiento visual anterior ya no debe aplicarse.
+ // Si no se limpia, cada nuevo lote puede verse corrido respecto a su ubicación real.
+ visualOffsetE=0;
+ visualOffsetN=0;
+ polygonDrag=null;
+ labelPositions={};
+ lastGeometryKey="";
+ if(map && map.dragging) map.dragging.enable();
+}
+function isLikelyCoordinatePaste(text){
+ const lines=String(text||"").trim().split(/\n+/).map(x=>x.trim()).filter(Boolean);
+ if(lines.length<2) return false;
+ let ok=0;
+ lines.forEach(line=>{
+   const parts=line.replace(/;/g,",").replace(/\t/g,",").split(",").map(x=>x.trim()).filter(Boolean);
+   const alt=line.split(/\s+/).filter(Boolean);
+   const test=parts.length>=2?parts:alt;
+   const nums=test.map(cleanNumericText).filter(Number.isFinite);
+   if(nums.length>=2) ok++;
+ });
+ return ok>=Math.min(2,lines.length);
+}
+function normalizeCoordinatePaste(text){
+ return String(text||"").replace(/\r/g,"").split(/\n+/).map(x=>x.trim()).filter(Boolean).join("\n");
+}
+function updateQuickMoveButton(){
+ const active=!!document.getElementById("movePolygonMode")?.checked;
+ const btn=document.getElementById("quickMovePolygonBtn");
+ if(btn){
+   btn.classList.toggle("active",active);
+   btn.innerHTML=active?"🖱️ Mover activo":"🖱️ Mover polígono";
+   btn.title=active?"Desactivar mover polígono visual":"Activar mover polígono visual";
+ }
+}
+function toggleMovePolygonQuick(){
+ const chk=document.getElementById("movePolygonMode");
+ if(!chk)return;
+ chk.checked=!chk.checked;
+ updateMovePolygonModeClass();
+ setStatus(chk.checked?"Modo mover polígono visual activo. Arrastra el polígono azul.":"Modo mover polígono visual desactivado.");
+}
+function updateMovePolygonModeClass(){
+ const active=!!document.getElementById("movePolygonMode")?.checked;
+ document.body.classList.toggle("move-polygon-active", active);
+ updateQuickMoveButton();
+ refreshLabels();
+}
+function enablePolygonVisualDrag(){
+ if(!parcelLayer)return;
+ parcelLayer.off("mousedown");
+ parcelLayer.on("mousedown",ev=>{
+   if(!document.getElementById("movePolygonMode")?.checked)return;
+   polygonDrag={
+     startLatLng:ev.latlng,
+     startE:visualOffsetE,
+     startN:visualOffsetN,
+     lastE:visualOffsetE,
+     lastN:visualOffsetN
+   };
+   map.dragging.disable();
+   L.DomEvent.stopPropagation(ev);
+ });
+}
+function handlePolygonVisualMouseMove(ev){
+ if(!polygonDrag)return;
+ const a=latLngToUtm(polygonDrag.startLatLng);
+ const b=latLngToUtm(ev.latlng);
+ const newE=polygonDrag.startE+(b.e-a.e);
+ const newN=polygonDrag.startN+(b.n-a.n);
+ const dE=newE-polygonDrag.lastE;
+ const dN=newN-polygonDrag.lastN;
+ visualOffsetE=newE;
+ visualOffsetN=newN;
+ polygonDrag.lastE=newE;
+ polygonDrag.lastN=newN;
+ shiftSavedLabelPositions(dE,dN);
+ generateParcel(false);
+}
+function handlePolygonVisualMouseUp(){
+ if(!polygonDrag)return;
+ polygonDrag=null;
+ map.dragging.enable();
+ setStatus(`Polígono movido visualmente: ΔE=${visualOffsetE.toFixed(2)} m · ΔN=${visualOffsetN.toFixed(2)} m. Coordenadas y cálculos no cambiaron.`);
 }
 
 function dist(a,b){return Math.hypot(b.e-a.e,b.n-a.n)}
@@ -285,11 +740,21 @@ function signedArea(rows){
 }
 function centroid(rows){let x=0,y=0;rows.forEach(r=>{x+=r.e;y+=r.n});return {e:x/rows.length,n:y/rows.length}}
 function dashArray(){const t=document.getElementById("lineType").value,w=parseFloat(document.getElementById("lineWeight").value)||4;if(t==="dash")return `${w*4},${w*2}`;if(t==="dot")return `${w},${w*2}`;if(t==="dashdot")return `${w*4},${w*1.5},${w},${w*1.5}`;return null}
-function generateParcel(){
- setupProj();const rows=parseCoords();if(rows.length<3){setStatus("Necesitas mínimo 3 coordenadas válidas.",true);return}
+function generateParcel(doFit=true){
+ setupProj();const rows=parseCoords();if(rows.length<3){setStatus("Necesitas mínimo 3 coordenadas válidas. Formato aceptado: P1 [TAB] Este [TAB] Norte.",true);return}
+ const gKey=geometryKey(rows);
+ if(gKey!==lastGeometryKey){
+   // Al pegar un nuevo lote, las etiquetas manuales anteriores no deben heredarse.
+   // Esto evita que distancias y vértices aparezcan desfasados desde el primer dibujo.
+   labelPositions={};
+   visualOffsetE=0;
+   visualOffsetN=0;
+   polygonDrag=null;
+   lastGeometryKey=gKey;
+ }
  currentRows=rows;[parcelLayer,outerLayer,pointLayer,labelLayer,distanceLayer].forEach(l=>{if(l)map.removeLayer(l)});
  pointLayer=L.layerGroup().addTo(map);labelLayer=L.layerGroup().addTo(map);distanceLayer=L.layerGroup().addTo(map);
- const latlngs=rows.map(toLatLng),lineColor=document.getElementById("lineColor").value,fillColor=document.getElementById("fillColor").value,fillOpacity=parseFloat(document.getElementById("fillOpacity").value)||0.18,w=parseFloat(document.getElementById("lineWeight").value)||4,t=document.getElementById("lineType").value;
+ const latlngs=rows.map(toLatLngVisual),lineColor=document.getElementById("lineColor").value,fillColor=document.getElementById("fillColor").value,fillOpacity=parseFloat(document.getElementById("fillOpacity").value)||0.18,w=parseFloat(document.getElementById("lineWeight").value)||4,t=document.getElementById("lineType").value;
  if(t==="double"){outerLayer=L.polygon(latlngs,{color:"#ffffff",weight:w+5,fill:false,opacity:.95}).addTo(map)}
  const fillMode=document.getElementById("fillMode")?.value || "solid";
  const hasFill = fillMode!=="none" && fillOpacity>0;
@@ -302,13 +767,18 @@ function generateParcel(){
    dashArray:dashArray(),
    interactive:true
  }).addTo(map);
+ if(localOrthophotoLayer)localOrthophotoLayer.bringToBack();
+ if(parcelLayer)parcelLayer.bringToFront();
  currentArea=areaShoelace(rows);currentPer=rows.reduce((a,_,i)=>a+dist(rows[i],rows[(i+1)%rows.length]),0);
- document.getElementById("planTitle").innerHTML=`${document.getElementById("areaName").value||"AREA_001"}<small>${document.getElementById("projectName").value||"Plano de ubicación y delimitación"}</small>`;
+ const codeTitle=(document.getElementById("parcelCode")?.value||"").trim();
+ const areaTitle=document.getElementById("areaName").value||"AREA_001";
+ document.getElementById("planTitle").innerHTML=`${codeTitle?codeTitle+" · ":""}${areaTitle}<small>${document.getElementById("projectName").value||"Plano de ubicación y delimitación"}</small>`;
  document.getElementById("legendSw").style.borderColor=lineColor;const legendFill=(document.getElementById("fillMode")?.value==="none" || fillOpacity<=0) ? "transparent" : fillColor+"33";
  document.getElementById("legendSw").style.background=legendFill;
- document.getElementById("legendInfo").textContent=`Área: ${fmtNumber(currentArea,getAreaDecimals())} m² · Perímetro: ${fmtNumber(currentPer,getPerDecimals())} m`;
- refreshOverlays();setBaseMap();fitParcel();refreshLabels();updateScaleBar();cleanMapTitleNoise();
- setStatus(`Plano generado: ${rows.length} vértices · área ${fmtNumber(currentArea,getAreaDecimals())} m² · ${(currentArea/10000).toFixed(6)} ha · perímetro ${fmtNumber(currentPer,getPerDecimals())} m.`);
+ const finalInfoGen=refreshFinalMetricsText(); const finalMetrics=finalInfoGen.m;
+ refreshOverlays();if(doFit)setBaseMap();if(doFit)fitParcel();refreshLabels();updateScaleBar();cleanMapTitleNoise();enablePolygonVisualDrag();
+ updateDiffs();
+ setStatus(`Plano generado: ${rows.length} vértices · área ${finalMetrics.areaText} m² · ${finalMetrics.haText} ha · perímetro ${finalMetrics.perText} m.`);
 }
 function fitParcel(){
  if(parcelLayer){
@@ -335,31 +805,150 @@ function forceSatelliteOverZoom(){
 }
 function polygonPixelSize(){
  if(!currentRows.length)return {w:999,h:999,min:999};
- const pts=currentRows.map(r=>map.latLngToLayerPoint(toLatLng(r)));
+ const pts=currentRows.map(r=>map.latLngToLayerPoint(toLatLngVisual(r)));
  const xs=pts.map(p=>p.x), ys=pts.map(p=>p.y);
  const w=Math.max(...xs)-Math.min(...xs), h=Math.max(...ys)-Math.min(...ys);
  return {w,h,min:Math.min(w,h)};
 }
 function fontByZoom(base=12, kind="normal"){
  const mode=document.getElementById("labelScale").value;
- if(mode==="small")return base-2;
+ if(mode==="small")return Math.max(6,base-2);
  if(mode==="normal")return base;
  if(mode==="large")return base+3;
  const s=polygonPixelSize();
  let factor=1;
- if(s.min<90) factor=.46;
- else if(s.min<130) factor=.56;
- else if(s.min<190) factor=.68;
- else if(s.min<280) factor=.95;
+ if(s.min<75) factor=.34;
+ else if(s.min<105) factor=.42;
+ else if(s.min<145) factor=.52;
+ else if(s.min<190) factor=.64;
+ else if(s.min<260) factor=.82;
+ else if(s.min<360) factor=.96;
  else factor=1.08;
- if(kind==="center" && s.min<210) factor*=.68;
- if(kind==="dist" && s.min<210) factor*=.62;
- return Math.max(7, Math.min(base+5, base*factor));
+ if(kind==="center") factor*=.92;
+ if(kind==="dist") factor*=.80;
+ const minFont=kind==="vertex"?8:(kind==="center"?7:6);
+ return Math.max(minFont, Math.min(base+5, base*factor));
 }
+
+
+function canMoveVisualItems(){
+ return !!document.getElementById("movePolygonMode")?.checked;
+}
+
+function keyLatLng(id, fallback){
+ const saved=labelPositions[id];
+ return saved ? L.latLng(saved.lat,saved.lng) : L.latLng(fallback);
+}
+function saveMarkerPosition(id, marker){
+ const ll=marker.getLatLng();
+ labelPositions[id]={lat:ll.lat,lng:ll.lng};
+}
+function makeDragMarker(id, latlng, html, group){
+ const icon=L.divIcon({className:"drag-marker",html:html,iconSize:[1,1],iconAnchor:[0,0]});
+ const marker=L.marker(keyLatLng(id,latlng),{
+   icon,
+   draggable:canMoveVisualItems(),
+   interactive:true,
+   keyboard:false,
+   bubblingMouseEvents:false,
+   zIndexOffset:1200
+ });
+ marker.on("mousedown",ev=>{
+   if(!canMoveVisualItems()){
+     L.DomEvent.stopPropagation(ev);
+     return;
+   }
+ });
+ marker.on("dragstart",()=>{
+   if(canMoveVisualItems()) map.dragging.disable();
+ });
+ marker.on("dragend",()=>{
+   if(canMoveVisualItems()) saveMarkerPosition(id,marker);
+   map.dragging.enable();
+ });
+ marker.on("dblclick",()=>{
+   if(!canMoveVisualItems())return;
+   delete labelPositions[id];
+   refreshLabels();
+ });
+ marker.addTo(group);
+ return marker;
+}
+function resetAllLabelPositions(){
+ labelPositions={};
+ ["planTitle","northBox","legendBox","scaleBox"].forEach(id=>{
+   const el=document.getElementById(id);
+   if(el){
+     el.style.left="";el.style.top="";el.style.right="";el.style.bottom="";
+   }
+ });
+ refreshLabels();
+ setStatus("Etiquetas restablecidas: distancias centradas sobre cada lado.");
+}
+function makeOverlayDraggable(el){
+ if(!el || el.dataset.dragReady==="1")return;
+ el.dataset.dragReady="1";
+ let start=null;
+ el.addEventListener("mousedown",ev=>{
+   if(!canMoveVisualItems())return;
+   if(ev.button!==0)return;
+   start={x:ev.clientX,y:ev.clientY,left:el.offsetLeft,top:el.offsetTop};
+   el.style.right="auto";el.style.bottom="auto";
+   ev.preventDefault();
+ });
+ window.addEventListener("mousemove",ev=>{
+   if(!start)return;
+   el.style.left=(start.left+ev.clientX-start.x)+"px";
+   el.style.top=(start.top+ev.clientY-start.y)+"px";
+ });
+ window.addEventListener("mouseup",()=>{start=null;});
+ el.addEventListener("dblclick",()=>{
+   if(!canMoveVisualItems())return;
+   el.style.left="";el.style.top="";el.style.right="";el.style.bottom="";
+ });
+}
+function initMovableOverlays(){
+ ["planTitle","northBox","legendBox","scaleBox"].forEach(id=>makeOverlayDraggable(document.getElementById(id)));
+}
+
+
+function centerTitleClass(title){
+ const n=(title||"").length;
+ if(n>30)return "center-title-fit center-title-xlong";
+ if(n>20)return "center-title-fit center-title-long";
+ return "center-title-fit";
+}
+function centerLabelLayout(pxSize){
+ const w=Math.max(74, Math.min(260, pxSize.w*.74, pxSize.min*1.15));
+ const verySmall=pxSize.min<105;
+ const small=pxSize.min<165;
+ return {
+   w:Math.round(w),
+   padY:verySmall?3:(small?4:7),
+   padX:verySmall?5:(small?7:12),
+   showArea:!verySmall,
+   showPer:!small,
+   compact:small
+ };
+}
+function centerTitleFont(base,title,layout){
+ const n=(title||"").length;
+ let f=base+1;
+ if(n>36)f=base-4;
+ else if(n>30)f=base-3;
+ else if(n>22)f=base-2;
+ if(layout && layout.compact)f-=1;
+ return Math.max(7,Math.min(16,f));
+}
+function centerBoxStyle(layout){
+ return `position:relative;text-align:center;--center-w:${layout.w}px;--center-pad-y:${layout.padY}px;--center-pad-x:${layout.padX}px;width:${layout.w}px!important;min-width:${layout.w}px!important;max-width:${layout.w}px!important;padding:${layout.padY}px ${layout.padX}px!important`;
+}
+
 function refreshLabels(){
- if(!currentRows.length)return;
+ if(!currentRows || currentRows.length<3 || !map)return;
  if(pointLayer)pointLayer.clearLayers(); if(labelLayer)labelLayer.clearLayers(); if(distanceLayer)distanceLayer.clearLayers();
- const rows=currentRows, latlngs=rows.map(toLatLng), lineColor=document.getElementById("lineColor").value;
+ const rows=currentRows, latlngs=rows.map(toLatLngVisual), lineColor=document.getElementById("lineColor").value;
+ const finalInfo=refreshFinalMetricsText(); const finalMetrics=finalInfo.m; const finalTitle=finalInfo.title;
  const pxSize=polygonPixelSize();
  const compact=pxSize.min<210; document.getElementById("map").classList.toggle("compact-label", compact);
  const vf=fontByZoom(11,"vertex"), df=fontByZoom(9,"dist"), cf=fontByZoom(13,"center");
@@ -368,18 +957,22 @@ function refreshLabels(){
    rows.forEach((r,i)=>{
     const ll=latlngs[i];
     L.circleMarker(ll,{radius:Math.max(4, vf*.34),color:"#0f172a",fillColor:"#fff",fillOpacity:1,weight:2}).addTo(pointLayer);
-    L.tooltip({permanent:true,direction:"center",className:"vertex-label",offset:[0,-(compact?6:10+extra)]})
-      .setLatLng(ll).setContent(`<span style="font-size:${vf}px">${r.name}</span>`).addTo(labelLayer);
+    const pnt=map.latLngToLayerPoint(ll);
+    const def=map.layerPointToLatLng(L.point(pnt.x,pnt.y-(compact?16:22+extra)));
+    makeDragMarker("v_"+i,def,`<div class="leaflet-tooltip vertex-label drag-label-center" style="position:relative;font-size:${Math.max(8,vf)}px"><span>${r.name}</span></div>`,labelLayer);
    });
  }
  if(document.getElementById("showCenter").checked){
-   const c=centroid(rows), cll=toLatLng(c);
-   L.tooltip({permanent:true,direction:"center",className:"center-label"})
-    .setLatLng(cll)
-    .setContent(compact
-    ? `<div style="font-size:${cf+1}px;color:${lineColor}">${document.getElementById("areaName").value||"AREA"}</div><div style="font-size:${cf}px">${(currentArea/10000).toFixed(6)} ha</div><div style="font-size:${Math.max(8,cf-3)}px">P=${fmtNumber(currentPer,getPerDecimals())} m</div>`
-    : `<div style="font-size:${cf+1}px;color:${lineColor}">${document.getElementById("areaName").value||"AREA"}</div><div style="font-size:${cf}px">${fmtNumber(currentArea,getAreaDecimals())} m²</div><div style="font-size:${Math.max(10,cf-3)}px">${(currentArea/10000).toFixed(6)} ha · P=${fmtNumber(currentPer,getPerDecimals())} m</div>`)
-    .addTo(labelLayer);
+   const c=centroid(rows), cll=toLatLngVisual(c);
+   const lay=centerLabelLayout(pxSize);
+   const tf=centerTitleFont(cf,finalTitle,lay);
+   const areaLine=lay.showArea ? `<div class="center-metric-line" style="font-size:${Math.max(7,cf)}px;color:#0f3b72;font-weight:950">${finalMetrics.areaText} m²</div>` : ``;
+   const metricLine=lay.showPer
+     ? `<div class="center-metric-line" style="font-size:${Math.max(7,cf-3)}px;color:#0f3b72;font-weight:950">${finalMetrics.haText} ha · P=${finalMetrics.perText} m</div>`
+     : `<div class="center-metric-line" style="font-size:${Math.max(7,cf-2)}px;color:#0f3b72;font-weight:950">${finalMetrics.haText} ha</div>`;
+   makeDragMarker("center",cll,`<div class="leaflet-tooltip center-label drag-label-center" style="${centerBoxStyle(lay)}">
+      <div class="${centerTitleClass(finalTitle)}" style="font-size:${tf}px;color:${lineColor};font-weight:950">${finalTitle}</div>${areaLine}${metricLine}
+    </div>`,labelLayer);
  }
  if(document.getElementById("showDist").checked){
    rows.forEach((r,i)=>{
@@ -391,12 +984,9 @@ function refreshLabels(){
     if(edgePx<42) return;
     const mid=map.layerPointToLatLng(L.point((p1.x+p2.x)/2,(p1.y+p2.y)/2));
     const labelText=edgePx<72 ? dist(rows[i],rows[j]).toFixed(0)+" m" : dist(rows[i],rows[j]).toFixed(2)+" m";
-    const icon=L.divIcon({
-      className:"",
-      html:`<div class="dist-marker" style="font-size:${df}px;transform:translate(-50%,-50%) rotate(${angle}deg);border-color:${lineColor};">${labelText}</div>`,
-      iconSize:[1,1],iconAnchor:[0,0]
-    });
-    L.marker(mid,{icon,interactive:false}).addTo(distanceLayer);
+    makeDragMarker("d_"+i,mid,`<div class="dist-anchor">
+      <div class="dist-marker" style="font-size:${df}px;transform:translate(-50%,-50%) rotate(${angle}deg)!important;border-color:${lineColor};">${labelText}</div>
+    </div>`,distanceLayer);
    });
  }
 }
@@ -405,6 +995,7 @@ function setBaseMap(){
  document.getElementById("blankCanvas").style.display=type==="blank"?"block":"none";
  if(activeLayer){map.removeLayer(activeLayer);activeLayer=null}
  if(type!=="blank")activeLayer=layers[type].addTo(map);
+ if(localOrthophotoLayer)localOrthophotoLayer.bringToBack();
  updateZoomHud();
 }
 function updateZoomHud(){
@@ -425,17 +1016,235 @@ function applyProfile(){const p=profiles[document.getElementById("profile").valu
 function setColors(line,fill){document.getElementById("lineColor").value=line;document.getElementById("fillColor").value=fill;generateParcel()}
 function toggleTheme(){document.body.classList.toggle("dark");setTimeout(()=>map.invalidateSize(),200)}
 function refreshOverlays(){document.getElementById("northBox").style.display=document.getElementById("showNorth").checked?"block":"none";document.getElementById("legendBox").style.display=document.getElementById("showLegend").checked?"block":"none";document.getElementById("scaleBox").style.display=document.getElementById("showScale").checked?"block":"none"}
-function loadExample(){document.getElementById("areaName").value="AREA_001";document.getElementById("projectName").value="Levantamiento topográfico para informe técnico";document.getElementById("coordInput").value=`A,500000,8500000\nB,500049,8500020\nC,500105,8500060\nD,500090,8500103\nE,500010,8500080`;generateParcel()}
+function loadExample(){document.getElementById("areaName").value="AREA_001";document.getElementById("projectName").value="Levantamiento topográfico para informe técnico";document.getElementById("coordInput").value=`A,500000,8500000\nB,500049,8500020\nC,500105,8500060\nD,500090,8500103\nE,500010,8500080`;resetVisualStateForNewCoordinates();generateParcel()}
 function setStatus(msg,bad=false){const el=document.getElementById("status");el.textContent=msg;el.style.color=bad?"var(--danger)":"var(--muted)"}
-async function renderCapture(scale=2){refreshLabels();await new Promise(r=>setTimeout(r,750));return await html2canvas(document.getElementById("captureArea"),{scale,useCORS:true,allowTaint:true,backgroundColor:"#ffffff",logging:false})}
-async function copyCapture(){try{const canvas=await renderCapture(2);canvas.toBlob(async blob=>{await navigator.clipboard.write([new ClipboardItem({"image/png":blob})]);setStatus("Plano copiado al portapapeles. Pega con Ctrl+V en Word.")})}catch(e){setStatus("El navegador no permitió copiar imagen. Usa PNG HD.",true)}}
-async function downloadPNG(scale=1){const canvas=await renderCapture(scale===2?3:2),a=document.createElement("a");a.download=`${document.getElementById("areaName").value||"REVO_PARCEL"}_${scale===2?"4K":"HD"}.png`;a.href=canvas.toDataURL("image/png");a.click();setStatus("PNG del plano generado correctamente.")}
+
+function waitFrame(ms=80){return new Promise(r=>setTimeout(r,ms));}
+
+function copyCaptureComputedStyles(src,dst){
+ if(!src || !dst) return;
+ const cs=getComputedStyle(src);
+ const props=[
+   "fontFamily","fontSize","fontWeight","fontStyle","lineHeight","letterSpacing","textTransform","textDecoration",
+   "color","backgroundColor","backgroundImage","backgroundSize","backgroundPosition","backgroundRepeat",
+   "borderTopColor","borderRightColor","borderBottomColor","borderLeftColor",
+   "borderTopWidth","borderRightWidth","borderBottomWidth","borderLeftWidth",
+   "borderTopStyle","borderRightStyle","borderBottomStyle","borderLeftStyle",
+   "borderRadius","paddingTop","paddingRight","paddingBottom","paddingLeft","boxShadow",
+   "textAlign","whiteSpace","wordBreak","overflowWrap","display","alignItems","justifyContent",
+   "minWidth","maxWidth","minHeight","maxHeight","opacity"
+ ];
+ props.forEach(p=>{try{dst.style[p]=cs[p]}catch(e){}});
+ dst.style.boxSizing="border-box";
+ dst.style.pointerEvents="none";
+ dst.style.margin="0";
+}
+function copyComputedTree(src,dst){
+ copyCaptureComputedStyles(src,dst);
+ const a=Array.from(src.children||[]);
+ const b=Array.from(dst.children||[]);
+ for(let i=0;i<a.length;i++) copyComputedTree(a[i],b[i]);
+}
+function extractRotationDeg(el){
+ const inline=(el.getAttribute("style")||"");
+ const m=inline.match(/rotate\((-?\d+(?:\.\d+)?)deg\)/i);
+ if(m) return parseFloat(m[1]);
+ const tr=getComputedStyle(el).transform;
+ if(tr && tr!=="none"){
+   const mt=tr.match(/matrix\(([^)]+)\)/);
+   if(mt){
+     const v=mt[1].split(",").map(Number);
+     if(v.length>=4) return Math.atan2(v[1],v[0])*180/Math.PI;
+   }
+ }
+ return 0;
+}
+function waitForLeafletTiles(timeout=2200){
+ return new Promise(resolve=>{
+   const tiles=Array.from(document.querySelectorAll("#map img.leaflet-tile"));
+   let pending=tiles.filter(img=>!img.complete || img.naturalWidth===0);
+   if(!pending.length){setTimeout(resolve,80);return;}
+   let done=false;
+   const cleanup=[];
+   const finish=()=>{
+     if(done) return;
+     done=true;
+     cleanup.forEach(fn=>{try{fn()}catch(e){}});
+     resolve();
+   };
+   const check=()=>{
+     pending=pending.filter(img=>!img.complete || img.naturalWidth===0);
+     if(!pending.length) finish();
+   };
+   pending.forEach(img=>{
+     const onload=()=>check();
+     const onerr=()=>check();
+     img.addEventListener("load",onload,{once:true});
+     img.addEventListener("error",onerr,{once:true});
+     cleanup.push(()=>img.removeEventListener("load",onload));
+     cleanup.push(()=>img.removeEventListener("error",onerr));
+   });
+   setTimeout(finish,timeout);
+ });
+}
+function upscaleCanvas(src,factor=1){
+ factor=Number(factor)||1;
+ if(factor<=1) return src;
+ const out=document.createElement("canvas");
+ out.width=Math.max(1,Math.round(src.width*factor));
+ out.height=Math.max(1,Math.round(src.height*factor));
+ const ctx=out.getContext("2d");
+ ctx.imageSmoothingEnabled=true;
+ ctx.imageSmoothingQuality="high";
+ ctx.drawImage(src,0,0,out.width,out.height);
+ return out;
+}
+function prepareFixedCaptureLabels(){
+ const mapEl=document.getElementById("map");
+ const wrap=document.querySelector(".mapwrap");
+ if(!mapEl || !wrap) return ()=>{};
+ const markerPane=mapEl.querySelector(".leaflet-marker-pane");
+ if(!markerPane) return ()=>{};
+ const sourceMarkers=Array.from(markerPane.querySelectorAll(".drag-marker"));
+ if(!sourceMarkers.length) return ()=>{};
+ const wrapRect=wrap.getBoundingClientRect();
+ const fixed=document.createElement("div");
+ fixed.className="capture-fixed-label-layer";
+ fixed.style.fontFamily='"Segoe UI",Roboto,Arial,sans-serif';
+
+ sourceMarkers.forEach(src=>{
+   const label=src.querySelector(".center-label,.vertex-label,.dist-marker");
+   if(!label) return;
+   const labelRect=label.getBoundingClientRect();
+   if(!Number.isFinite(labelRect.width) || !Number.isFinite(labelRect.height) || labelRect.width<=0 || labelRect.height<=0) return;
+
+   const clone=label.cloneNode(true);
+   copyComputedTree(label,clone);
+   clone.classList.remove("drag-label-center","drag-label-top","drag-label-dist");
+   clone.querySelectorAll("*").forEach(n=>{
+     n.classList?.remove("drag-label-center","drag-label-top","drag-label-dist");
+     n.style.pointerEvents="none";
+   });
+   clone.style.position="absolute";
+   clone.style.margin="0";
+   clone.style.visibility="visible";
+   clone.style.opacity=getComputedStyle(label).opacity || "1";
+   clone.style.pointerEvents="none";
+
+   const isDist=label.classList.contains("dist-marker");
+   if(isDist){
+     const angle=extractRotationDeg(label);
+     const rawW=label.offsetWidth || label.scrollWidth || labelRect.width;
+     const rawH=label.offsetHeight || label.scrollHeight || labelRect.height;
+     const cx=(labelRect.left-wrapRect.left)+(labelRect.width/2);
+     const cy=(labelRect.top-wrapRect.top)+(labelRect.height/2);
+     clone.style.left=cx+"px";
+     clone.style.top=cy+"px";
+     clone.style.width=Math.ceil(rawW)+"px";
+     clone.style.height=Math.ceil(rawH)+"px";
+     clone.style.minWidth=Math.ceil(rawW)+"px";
+     clone.style.maxWidth="none";
+     clone.style.transformOrigin="center center";
+     clone.style.setProperty("transform",`translate(-50%,-50%) rotate(${angle}deg)`,"important");
+   }else{
+     clone.style.left=(labelRect.left-wrapRect.left)+"px";
+     clone.style.top=(labelRect.top-wrapRect.top)+"px";
+     clone.style.width=Math.ceil(labelRect.width)+"px";
+     clone.style.minWidth=Math.ceil(labelRect.width)+"px";
+     clone.style.maxWidth=Math.ceil(labelRect.width)+"px";
+     clone.style.minHeight=Math.ceil(labelRect.height)+"px";
+     clone.style.height="auto";
+     clone.style.setProperty("transform","none","important");
+   }
+   fixed.appendChild(clone);
+ });
+
+ wrap.appendChild(fixed);
+ const oldVisibility=markerPane.style.visibility;
+ const oldPointer=markerPane.style.pointerEvents;
+ markerPane.style.visibility="hidden";
+ markerPane.style.pointerEvents="none";
+ return ()=>{
+   markerPane.style.visibility=oldVisibility;
+   markerPane.style.pointerEvents=oldPointer;
+   fixed.remove();
+ };
+}
+
+async function renderCapture(scale=2){
+ const h=document.getElementById("dragHelp");
+ const v=document.getElementById("visualNote");
+ const capture=document.getElementById("captureArea");
+ const stage=document.querySelector(".stage");
+ const oldH=h?h.style.display:null;
+ const oldV=v?v.style.display:null;
+ let cleanupFixedLabels=()=>{};
+
+ if(h)h.style.display="none";
+ if(v)v.style.display="none";
+ if(capture)capture.classList.add("capture-freeze");
+ if(stage)stage.classList.add("capture-freeze");
+
+ // V3.5.4 WYSIWYG:
+ // 1) Captura el DOM a escala real 1:1 para evitar que html2canvas reduzca fuentes o cambie transforms.
+ // 2) Si el usuario pide HD/4K, se amplía el bitmap completo después; así el tamaño relativo de letras, vértices y distancias queda idéntico al visor.
+ await waitFrame(120);
+ await waitForLeafletTiles(2200);
+ cleanupFixedLabels=prepareFixedCaptureLabels();
+ await waitFrame(160);
+
+ try{
+   const rawCanvas=await html2canvas(capture,{
+     scale:1,
+     useCORS:true,
+     allowTaint:true,
+     backgroundColor:"#ffffff",
+     logging:false,
+     foreignObjectRendering:false,
+     removeContainer:true
+   });
+   return upscaleCanvas(rawCanvas,scale);
+ }finally{
+   cleanupFixedLabels();
+   if(capture)capture.classList.remove("capture-freeze");
+   if(stage)stage.classList.remove("capture-freeze");
+   if(h)h.style.display=oldH;
+   if(v)v.style.display=oldV;
+ }
+}
+async function copyCapture(){
+ try{
+   const canvas=await renderCapture(2);
+   canvas.toBlob(async blob=>{
+     await navigator.clipboard.write([new ClipboardItem({"image/png":blob})]);
+     setStatus("Plano copiado al portapapeles exactamente como se ve en el visor. Pega con Ctrl+V en Word.");
+   });
+ }catch(e){
+   console.warn("copyCapture",e);
+   setStatus("El navegador no permitió copiar imagen. Usa PNG HD.",true);
+ }
+}
+async function downloadPNG(scale=1){
+ try{
+   const factor=scale===2?3:2;
+   const canvas=await renderCapture(factor);
+   const a=document.createElement("a");
+   a.download=`${document.getElementById("areaName").value||"REVO_PARCEL"}_${scale===2?"4K":"HD"}.png`;
+   a.href=canvas.toDataURL("image/png");
+   a.click();
+   setStatus("PNG generado en modo captura exacta: posición y tamaño de letras iguales al visor.");
+ }catch(e){
+   console.warn("downloadPNG",e);
+   setStatus("No se pudo generar el PNG. Revisa si el navegador bloqueó la captura del mapa base.",true);
+ }
+}
 function cleanMapTitleNoise(){
  const title=document.getElementById("planTitle");
  if(title){
    const area=document.getElementById("areaName").value||"AREA_001";
+   const code=(document.getElementById("parcelCode")?.value||"").trim();
    const proj=document.getElementById("projectName").value||"Plano de ubicación y delimitación";
-   title.innerHTML=`${area}<small>${proj}</small>`;
+   title.innerHTML=`${code?code+" · ":""}${area}<small>${proj}</small>`;
  }
  document.querySelectorAll(".leaflet-control-attribution").forEach(e=>e.style.display="none");
 }
@@ -491,58 +1300,167 @@ function syncFillMode(){
  }
 }
 
+function handleCoordinatePaste(ev){
+ const box=document.getElementById("coordInput");
+ const text=(ev?.clipboardData || window.clipboardData)?.getData("text") || "";
+
+ // Fix V3.5.2:
+ // El pegado de una tabla/lista de coordenadas reemplaza el contenido completo.
+ // Así evitamos que se acumulen coordenadas antiguas y el encuadre se aleje cada vez más.
+ if(box && isLikelyCoordinatePaste(text)){
+   ev.preventDefault();
+   coordPasteBusy=true;
+   box.value=normalizeCoordinatePaste(text);
+   resetVisualStateForNewCoordinates();
+   clearTimeout(autoTimer);
+   setTimeout(()=>{
+     try{
+       generateParcel(true);
+       fitParcel();
+       setStatus("Coordenadas reemplazadas y polígono encuadrado correctamente.");
+     }catch(e){
+       console.warn("paste coords",e);
+       setStatus("No se pudo leer el pegado. Usa columnas: Punto, Este, Norte.",true);
+     }finally{
+       coordPasteBusy=false;
+     }
+   },70);
+   return;
+ }
+
+ setTimeout(()=>{
+   try{
+     resetVisualStateForNewCoordinates();
+     generateParcel(true);
+     fitParcel();
+     setStatus("Coordenadas pegadas y polígono actualizado automáticamente.");
+   }
+   catch(e){ console.warn("paste coords",e); setStatus("No se pudo leer el pegado. Usa columnas: Punto, Este, Norte.",true); }
+ },90);
+}
+function clearCoordinates(){
+ resetVisualStateForNewCoordinates();
+ const box=document.getElementById("coordInput");
+ if(box) box.value="";
+ currentRows=[]; currentArea=0; currentPer=0;
+ [parcelLayer,outerLayer,pointLayer,labelLayer,distanceLayer].forEach(l=>{ if(l){ try{map.removeLayer(l)}catch(e){} } });
+ parcelLayer=null; outerLayer=null; pointLayer=null; labelLayer=null; distanceLayer=null;
+ const legend=document.getElementById("legendInfo"); if(legend) legend.textContent="Área: 0.00 m² · Perímetro: 0.00 m";
+ setStatus("Coordenadas limpiadas. Pega nuevas coordenadas para generar el polígono.");
+}
+
 let autoTimer=null;
-function autoUpdate(reason=""){
+function isGeometryField(id){return ["coordInput","zone"].includes(id);}
+function isMapField(id){return ["baseMap"].includes(id);}
+function isStyleGeometryField(id){return ["lineColor","fillColor","fillMode","fillPreset","lineType","lineWeight","fillOpacity","fitPadding","profile"].includes(id);}
+function refreshAllLive(id="", immediate=false){
  clearTimeout(autoTimer);
+ const delay=immediate?0:150;
  autoTimer=setTimeout(()=>{
    try{
-     generateParcel();
-     setStatus("Actualizado automáticamente" + (reason ? ": " + reason : "") + ".");
-   }catch(e){
-     setStatus("No se pudo actualizar automáticamente. Revisa coordenadas o configuración.", true);
-   }
- },220);
+     if(id==="fillPreset"){applyFillPreset();return;}
+     if(id==="targetScale"){applyTargetScale();return;}
+     if(id==="movePolygonMode"){updateMovePolygonModeClass();setStatus(document.getElementById("movePolygonMode").checked?"Modo mover polígono visual activo. Arrastra el polígono azul.":"Modo mover polígono visual desactivado.");return;}
+     if(isGeometryField(id)||isStyleGeometryField(id)||isMapField(id)){
+       if(id==="coordInput" || id==="zone") resetVisualStateForNewCoordinates();
+       generateParcel();
+       if(id==="coordInput") fitParcel();
+       return;
+     }
+     if(currentRows && currentRows.length>=3){
+       refreshFinalMetricsText(); cleanMapTitleNoise(); refreshLabels(); refreshOverlays(); updateScaleBar(); updateZoomHud(); updateDiffs();
+       setStatus("Cambio aplicado en tiempo real"+(id?": "+id:"") + ".");
+     }else if(id==="coordInput") generateParcel();
+   }catch(e){console.warn("refreshAllLive",id,e); setStatus("Cambio pendiente: revisa el dato ingresado.");}
+ },delay);
 }
-function autoStyleUpdate(reason=""){
- clearTimeout(autoTimer);
- autoTimer=setTimeout(()=>{
-   try{
-     if(currentRows && currentRows.length>=3){ generateParcel(); }
-     else { refreshLabels(); refreshOverlays(); updateScaleBar(); cleanMapTitleNoise(); }
-     setStatus("Cambio aplicado en tiempo real" + (reason ? ": " + reason : "") + ".");
-   }catch(e){
-     setStatus("No se pudo aplicar el cambio.", true);
-   }
- },120);
-}
+function autoUpdate(reason=""){refreshAllLive(reason,false)}
+function autoStyleUpdate(reason=""){refreshAllLive(reason,true)}
 function bindRealtimeUpdates(){
- const regenIds=[
-  "coordInput","areaName","projectName","zone","profile",
-  "baseMap","lineColor","fillColor","fillMode","fillPreset","lineType","lineWeight","fillOpacity",
-  "fitPadding","labelOffset","areaDecimals","perDecimals"
- ];
- regenIds.forEach(id=>{
-   const el=document.getElementById(id);
-   if(!el)return;
-   const ev=(el.tagName==="TEXTAREA" || el.tagName==="INPUT") ? "input" : "change";
-   el.addEventListener(ev,()=>autoUpdate(id));
-   el.addEventListener("change",()=>autoUpdate(id));
- });
- const liveIds=["labelScale","showDist","showCenter","showVertices","showNorth","showLegend","showScale"];
- liveIds.forEach(id=>{
-   const el=document.getElementById(id);
-   if(!el)return;
-   el.addEventListener("input",()=>autoStyleUpdate(id));
-   el.addEventListener("change",()=>autoStyleUpdate(id));
+ if(window.__revoRealtimeBound) return;
+ window.__revoRealtimeBound=true;
+ const coordBox=document.getElementById("coordInput");
+ if(coordBox){
+   coordBox.addEventListener("paste",handleCoordinatePaste);
+   coordBox.addEventListener("input",()=>{
+     if(coordPasteBusy) return;
+     resetVisualStateForNewCoordinates();
+     refreshAllLive("coordInput",false);
+   });
+ }
+ document.querySelectorAll("input, textarea, select").forEach(el=>{
+   const id=el.id || el.name || "";
+   const events=(el.type==="checkbox"||el.type==="radio"||el.tagName==="SELECT") ? ["change","click"] : ["input","change","keyup"];
+   events.forEach(ev=>el.addEventListener(ev,()=>{
+     if(id==="coordInput" && ev!=="change") return;
+     refreshAllLive(id, ev==="input"||ev==="keyup"||ev==="click");
+   }));
  });
  const scaleEl=document.getElementById("targetScale");
  if(scaleEl){
-   scaleEl.addEventListener("input",()=>{clearTimeout(autoTimer);autoTimer=setTimeout(()=>applyTargetScale(),350);});
+   scaleEl.addEventListener("input",()=>{clearTimeout(autoTimer);autoTimer=setTimeout(()=>applyTargetScale(),300);});
    scaleEl.addEventListener("change",()=>applyTargetScale());
  }
+ setTimeout(()=>refreshAllLive("init",true),350);
 }
 
-init();
+function parseFieldNumber(id){
+ const v=document.getElementById(id)?.value;
+ const n=cleanNumericText(v);
+ return Number.isFinite(n)?n:NaN;
+}
+function loadLocalOrthophoto(){
+ const file=document.getElementById("orthoFile")?.files?.[0];
+ if(!file){setStatus("Selecciona una imagen de ortofoto.",true);return;}
+ const ext=(file.name.split(".").pop()||"").toLowerCase();
+ if(ext==="ecw"){
+   setStatus("ECW no se puede cargar directo en navegador. Convierte a PNG/JPG/GeoTIFF renderizado y usa el encuadre UTM.",true);
+   alert("El formato ECW no es soportado directamente por HTML/Leaflet. Convierte el ECW a PNG/JPG/GeoTIFF desde QGIS o Global Mapper y coloca el encuadre UTM.");
+   return;
+ }
+ const minE=parseFieldNumber("orthoMinE"), minN=parseFieldNumber("orthoMinN"), maxE=parseFieldNumber("orthoMaxE"), maxN=parseFieldNumber("orthoMaxN");
+ if(![minE,minN,maxE,maxN].every(Number.isFinite)){
+   setStatus("Completa el encuadre UTM de la ortofoto: Este/Norte mínimo y máximo.",true);
+   return;
+ }
+ const url=URL.createObjectURL(file);
+ const sw=proj4(epsgCode(),"EPSG:4326",[minE,minN]);
+ const ne=proj4(epsgCode(),"EPSG:4326",[maxE,maxN]);
+ const bounds=[[sw[1],sw[0]],[ne[1],ne[0]]];
+ if(localOrthophotoLayer)map.removeLayer(localOrthophotoLayer);
+ localOrthophotoLayer=L.imageOverlay(url,bounds,{opacity:1,interactive:false}).addTo(map);
+ localOrthophotoLayer.bringToBack();
+ if(parcelLayer)parcelLayer.bringToFront();
+ fitParcel();
+ setStatus("Ortofoto local cargada como base georreferenciada.");
+}
+function removeLocalOrthophoto(){
+ if(localOrthophotoLayer){map.removeLayer(localOrthophotoLayer);localOrthophotoLayer=null;}
+ setStatus("Ortofoto local retirada.");
+}
+
+try{
+ if(!window.L || !window.proj4 || !window.html2canvas){
+   const missing=[];
+   if(!window.L)missing.push("Leaflet");
+   if(!window.proj4)missing.push("Proj4JS");
+   if(!window.html2canvas)missing.push("html2canvas");
+   const el=document.getElementById("status");
+   if(el){
+     el.textContent="No se cargaron librerías externas: "+missing.join(", ")+". Revisa conexión a internet o abre el HTML con acceso permitido a CDN.";
+     el.style.color="var(--danger)";
+   }
+ }else{
+   init();
+ }
+}catch(err){
+ console.error("REVO PARCEL init error",err);
+ const el=document.getElementById("status");
+ if(el){
+   el.textContent="Error al iniciar REVO PARCEL: "+(err && err.message ? err.message : err);
+   el.style.color="var(--danger)";
+ }
+}
 </script>
 </body>
 </html>
