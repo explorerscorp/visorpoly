@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>REVO PARCEL HTML Premium V2.4</title>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/proj4js/2.10.0/proj4.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+<style>
+:root{
+  --bg:#eef3f8;--panel:#ffffff;--panel2:#f6f9fd;--text:#102033;--muted:#64748b;
+  --blue:#216EA3;--blue2:#0f3b72;--border:#8EAADB;--line:#216EA3;
+  --shadow:0 18px 55px rgba(15,59,114,.14);--danger:#cf3a3a;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;font-family:"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--text)}
+body.dark{--bg:#0f172a;--panel:#111827;--panel2:#1f2937;--text:#e5e7eb;--muted:#94a3b8;--border:#334155;--shadow:0 18px 55px rgba(0,0,0,.35)}
+.app{height:100vh;display:grid;grid-template-rows:auto 1fr;background:radial-gradient(circle at top left,rgba(33,110,163,.18),transparent 35%),var(--bg)}
+.topbar{min-height:62px;display:flex;align-items:center;justify-content:space-between;padding:10px 16px;background:linear-gradient(135deg,var(--blue2),#174b83 55%,var(--blue));color:white;box-shadow:0 10px 25px rgba(15,59,114,.18);z-index:20}
+.brand{display:flex;align-items:center;gap:12px;font-weight:900;letter-spacing:.4px}
+.logo{width:40px;height:40px;border-radius:14px;background:linear-gradient(135deg,#fff,#b7ddff);color:var(--blue2);display:grid;place-items:center;font-weight:900}
+.brand small{display:block;font-weight:500;opacity:.86;letter-spacing:0}
+.actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+button{border:0;border-radius:12px;padding:9px 12px;font-weight:800;cursor:pointer;background:#fff;color:var(--blue2);box-shadow:0 5px 15px rgba(0,0,0,.12);transition:.16s ease;white-space:nowrap}
+button:hover{transform:translateY(-1px);filter:brightness(1.03)}
+button.primary{background:#28a0ff;color:white}
+button.ghost{background:rgba(255,255,255,.14);color:white;border:1px solid rgba(255,255,255,.25)}
+.layout{display:grid;grid-template-columns:330px 1fr;gap:12px;padding:12px;min-height:0}
+.sidebar{min-height:0;overflow:auto;background:rgba(255,255,255,.74);backdrop-filter:blur(14px);border:1px solid rgba(142,170,219,.55);border-radius:20px;box-shadow:var(--shadow);padding:12px}
+body.dark .sidebar{background:rgba(17,24,39,.84)}
+.card{background:var(--panel);border:1px solid rgba(142,170,219,.55);border-radius:17px;padding:12px;margin-bottom:10px;box-shadow:0 8px 22px rgba(15,59,114,.06)}
+.card h3{margin:0 0 9px;font-size:14px;color:var(--blue2);display:flex;align-items:center;gap:8px}
+body.dark .card h3{color:#93c5fd}
+label{font-size:11px;font-weight:900;color:var(--muted);display:block;margin:8px 0 4px;text-transform:uppercase;letter-spacing:.45px}
+input,textarea,select{width:100%;border:1px solid var(--border);background:var(--panel2);color:var(--text);border-radius:12px;padding:9px 10px;outline:none;font:12.5px/1.35 "Segoe UI",Arial}
+textarea{height:122px;resize:vertical;font-family:Consolas,"Courier New",monospace}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.checks{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.check{background:var(--panel2);border:1px solid rgba(142,170,219,.55);border-radius:12px;padding:8px;display:flex;align-items:center;gap:7px;font-size:12px;font-weight:800}
+.check input{width:auto}
+.swatches{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;margin-top:8px}
+.swatch{height:26px;border-radius:9px;border:2px solid rgba(255,255,255,.9);box-shadow:0 0 0 1px rgba(0,0,0,.12);cursor:pointer}
+.preview{min-height:0;display:grid;grid-template-rows:1fr}
+.stage{min-height:0;background:var(--panel);border:1px solid rgba(142,170,219,.65);border-radius:22px;box-shadow:var(--shadow);overflow:hidden;position:relative;padding:10px}
+.plan-sheet{height:100%;display:grid;grid-template-rows:1fr;background:white;color:#102033;border-radius:16px;overflow:hidden;border:1px solid #cbd8e8}
+.mapwrap{position:relative;min-height:0;background:#eef2f6}
+#map{height:100%;width:100%;z-index:1}
+#blankCanvas{position:absolute;inset:0;background:linear-gradient(45deg,#f8fafc 25%,#eef2f7 25%,#eef2f7 50%,#f8fafc 50%,#f8fafc 75%,#eef2f7 75%);background-size:28px 28px;z-index:0;display:none}
+.plan-title{position:absolute;left:16px;top:14px;z-index:500;background:rgba(255,255,255,.94);border:1px solid var(--border);border-radius:15px;padding:10px 14px;box-shadow:0 6px 22px rgba(15,59,114,.13);font-weight:950;color:var(--blue2)}
+.plan-title small{display:block;font-weight:700;color:#526579;margin-top:2px}
+.north{position:absolute;right:18px;top:16px;z-index:500;background:rgba(255,255,255,.93);border:1px solid var(--border);border-radius:17px;width:68px;height:84px;text-align:center;font-weight:950;color:var(--blue2);padding-top:6px;box-shadow:0 6px 22px rgba(15,59,114,.13)}
+.north .arrow{font-size:40px;line-height:40px}
+.legend{position:absolute;left:16px;bottom:16px;z-index:500;background:rgba(255,255,255,.94);border:1px solid var(--border);border-radius:14px;padding:10px 12px;box-shadow:0 6px 22px rgba(15,59,114,.13);font-size:12px}
+.legend .sw{display:inline-block;width:30px;height:10px;border:2px solid var(--line);background:rgba(33,110,163,.16);margin-right:8px}
+.scale-note{position:absolute;right:18px;bottom:18px;z-index:500;background:rgba(255,255,255,.96);border:1px solid var(--border);border-radius:14px;padding:10px 12px;box-shadow:0 6px 22px rgba(15,59,114,.13);font-size:11px;color:#334155;min-width:235px}
+.scale-title{font-weight:950;color:#0f3b72;margin-bottom:6px}
+.scale-gis{display:flex;height:13px;width:180px;border:1px solid #0f3b72;margin:4px 0 3px;background:white}
+.scale-gis span{flex:1;border-right:1px solid #0f3b72}
+.scale-gis span:nth-child(odd){background:#0f3b72}
+.scale-gis span:last-child{border-right:0}
+.scale-values{display:flex;justify-content:space-between;width:180px;font-size:10px;font-weight:800;color:#0f3b72}
+.scale-ratio{font-weight:900;color:#102033;margin-top:4px}
+.zoom-hud{display:none;position:absolute;right:18px;top:112px;z-index:500;background:rgba(255,255,255,.94);border:1px solid var(--border);border-radius:14px;padding:9px 12px;box-shadow:0 6px 22px rgba(15,59,114,.13);font-size:11px;color:#334155;min-width:150px}
+.zoom-hud b{color:#0f3b72}
+.zoom-bar{height:7px;background:#e2e8f0;border-radius:999px;margin-top:6px;overflow:hidden}
+.zoom-fill{height:100%;width:0%;background:linear-gradient(90deg,#216EA3,#28a0ff);border-radius:999px}
+.status{font-size:12px;color:var(--muted);margin-top:8px;line-height:1.4}
+.badge{display:inline-flex;align-items:center;gap:6px;background:#eaf5ff;color:#075985;border:1px solid #bae6fd;border-radius:999px;padding:5px 9px;font-size:12px;font-weight:900}
+.leaflet-tooltip.vertex-label,.leaflet-tooltip.center-label{
+  background:rgba(255,255,255,.96);border:1px solid #8EAADB;border-radius:10px;color:#0f3b72;
+  box-shadow:0 4px 14px rgba(15,59,114,.18);font-weight:950;pointer-events:none
+}
+.leaflet-tooltip.vertex-label{padding:2px 6px}
+.leaflet-tooltip.center-label{text-align:center;padding:6px 10px;line-height:1.18}
+.leaflet-control-attribution{display:none!important}
+.compact-label .leaflet-tooltip.center-label{padding:4px 7px}
+.compact-label .dist-marker{padding:1px 5px;box-shadow:0 2px 7px rgba(15,59,114,.12)}
+.dist-marker{
+  position:absolute;transform-origin:center center;white-space:nowrap;background:rgba(255,255,255,.94);
+  border:1px solid #8EAADB;border-radius:999px;padding:2px 7px;color:#0f172a;font-weight:900;
+  box-shadow:0 3px 10px rgba(15,59,114,.14);pointer-events:none;text-align:center
+}
+@media(min-width:1051px){
+  .layout{grid-template-columns:320px 1fr}
+  .stage{padding:8px}
+}
+@media(max-width:1050px){
+  .app{height:auto;min-height:100vh}.layout{grid-template-columns:1fr}.preview{height:620px}.topbar{height:auto;align-items:flex-start;padding:12px;gap:8px;flex-direction:column}.actions{justify-content:flex-start}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="topbar">
+  <div class="brand"><div class="logo">RP</div><div>REVO PARCEL <small>Premium V2.4 · Cálculo área preciso AutoCAD </small></div></div>
+  <div class="actions">
+    <button class="ghost" onclick="loadExample()">Ejemplo</button>
+    <button class="ghost" onclick="toggleTheme()">Claro/Oscuro</button>
+    <button class="primary" onclick="generateParcel()">Actualizar</button>
+    <button onclick="fitParcel()">Ajustar</button><button onclick="zoomToParcelMax()">Acercar área</button><button onclick="forceSatelliteOverZoom()">Sobre-zoom</button>
+    <button onclick="copyCapture()">📋 Captura Informe</button>
+    <button onclick="downloadPNG(1)">PNG HD</button>
+    <button onclick="downloadPNG(2)">PNG 4K</button>
+  </div>
+</header>
+
+<main class="layout">
+<aside class="sidebar">
+<section class="card">
+  <h3>📌 Informe</h3>
+  <div class="grid2">
+    <div><label>Área</label><input id="areaName" value="AREA_001"></div>
+    <div><label>Perfil</label><select id="profile" onchange="applyProfile()"><option>Topografía</option><option>SUNARP</option><option>MTC</option><option>Minería</option><option>Geología</option></select></div>
+  </div>
+  <label>Proyecto</label><input id="projectName" value="Levantamiento topográfico para informe técnico">
+  <div class="grid2">
+    <div><label>Sistema</label><select id="zone"><option value="32718">WGS84 / UTM 18S</option><option value="32717">WGS84 / UTM 17S</option><option value="32719">WGS84 / UTM 19S</option></select></div>
+    <div><label>Fecha</label><input id="dateBox"></div>
+  </div>
+</section>
+
+<section class="card">
+  <h3>🧾 Coordenadas</h3>
+  <label>Vértice, Este, Norte</label>
+  <textarea id="coordInput">A,500000,8500000
+B,500049,8500020
+C,500105,8500060
+D,500090,8500103
+E,500010,8500080</textarea>
+</section>
+
+<section class="card">
+  <h3>🗺️ Plano</h3>
+  <div class="grid2">
+    <div><label>Fondo</label><select id="baseMap" onchange="setBaseMap()"><option value="gxyz" selected>Satélite Google</option><option value="gy">Híbrido Google</option><option value="gr">Mapa Google</option><option value="gt">Terreno Google</option><option value="gh">Etiquetas Google</option><option value="sat">Satélite Esri</option><option value="osm">OpenStreetMap</option><option value="topo">Topográfico</option><option value="blank">Blanco técnico</option></select></div>
+    <div><label>Escala textos</label><select id="labelScale" onchange="refreshLabels()"><option value="auto" selected>Automática</option><option value="small">Pequeña</option><option value="normal">Normal</option><option value="large">Grande</option></select></div>
+  </div>
+  <div class="grid2">
+    <div><label>Margen encuadre</label><input id="fitPadding" type="number" min="10" max="160" value="8" onchange="fitParcel()"></div>
+    <div><label>Separación texto</label><input id="labelOffset" type="number" min="-30" max="30" value="0" onchange="refreshLabels()"></div></div><div class="grid2"><div><label>Escala 1:N</label><input id="targetScale" type="number" min="50" max="100000" value="250"></div><div><label>Aplicar escala</label><button style="width:100%;padding:9px 10px" onclick="applyTargetScale()">Aplicar 1:N</button></div></div><div class="grid2"><div><label>Decimales área m²</label><input id="areaDecimals" type="number" min="0" max="6" value="2"></div><div><label>Decimales perímetro</label><input id="perDecimals" type="number" min="0" max="6" value="2"></div>
+  </div>
+</section>
+
+<section class="card">
+  <h3>🎨 Línea y color</h3>
+  <div class="swatches">
+    <div class="swatch" style="background:#216EA3" onclick="setColors('#216EA3','#216EA3')"></div>
+    <div class="swatch" style="background:#0f3b72" onclick="setColors('#0f3b72','#216EA3')"></div>
+    <div class="swatch" style="background:#d97706" onclick="setColors('#d97706','#f59e0b')"></div>
+    <div class="swatch" style="background:#15803d" onclick="setColors('#15803d','#22c55e')"></div>
+    <div class="swatch" style="background:#7c3aed" onclick="setColors('#7c3aed','#8b5cf6')"></div>
+    <div class="swatch" style="background:#dc2626" onclick="setColors('#dc2626','#f87171')"></div>
+    <div class="swatch" style="background:#0f172a" onclick="setColors('#0f172a','#64748b')"></div>
+    <div class="swatch" style="background:#0891b2" onclick="setColors('#0891b2','#22d3ee')"></div>
+    <div class="swatch" style="background:#be123c" onclick="setColors('#be123c','#fb7185')"></div>
+    <div class="swatch" style="background:#4d7c0f" onclick="setColors('#4d7c0f','#84cc16')"></div>
+    <div class="swatch" style="background:#4338ca" onclick="setColors('#4338ca','#818cf8')"></div>
+    <div class="swatch" style="background:#92400e" onclick="setColors('#92400e','#d6a15c')"></div>
+  </div>
+  <div class="grid2">
+    <div><label>Borde</label><input id="lineColor" type="color" value="#216EA3"></div>
+    <div><label>Relleno</label><input id="fillColor" type="color" value="#216EA3"></div>
+  </div>
+  <div class="grid2">
+    <div><label>Modo relleno</label><select id="fillMode" onchange="generateParcel()"><option value="solid">Color transparente</option><option value="none">Sin relleno</option></select></div>
+    <div><label>Transparencia rápida</label><select id="fillPreset" onchange="applyFillPreset()"><option value="">Manual</option><option value="0">0% Sin relleno</option><option value="0.10">10%</option><option value="0.18" selected>18%</option><option value="0.35">35%</option><option value="0.50">50%</option></select></div>
+  </div>
+  <div class="grid3">
+    <div><label>Tipo</label><select id="lineType" onchange="generateParcel()"><option value="solid">Continua</option><option value="dash">Segmentada</option><option value="dot">Punteada</option><option value="dashdot">Trazo-punto</option><option value="double">Doble visual</option></select></div>
+    <div><label>Grosor</label><input id="lineWeight" type="number" min="1" max="10" value="4" onchange="generateParcel()"></div>
+    <div><label>Opacidad</label><input id="fillOpacity" type="number" min="0" max="1" step="0.05" value="0.18" onchange="generateParcel()"></div>
+  </div>
+</section>
+
+<section class="card">
+  <h3>⚙️ Visibilidad</h3>
+  <div class="checks">
+    <label class="check"><input type="checkbox" id="showDist" checked onchange="refreshLabels()"> Distancias</label>
+    <label class="check"><input type="checkbox" id="showCenter" checked onchange="refreshLabels()"> Centro</label>
+    <label class="check"><input type="checkbox" id="showVertices" checked onchange="refreshLabels()"> Vértices</label>
+    <label class="check"><input type="checkbox" id="showNorth" checked onchange="refreshOverlays()"> Norte</label>
+    <label class="check"><input type="checkbox" id="showLegend" checked onchange="refreshOverlays()"> Leyenda</label>
+    <label class="check"><input type="checkbox" id="showScale" onchange="refreshOverlays()"> Escala</label>
+  </div>
+</section>
+
+<section class="card"><h3>✅ Estado</h3><div id="status" class="status">Listo para generar.</div></section>
+</aside>
+
+<section class="preview">
+<div class="stage">
+  <div class="plan-sheet" id="captureArea">
+    <div class="mapwrap">
+      <div id="blankCanvas"></div>
+      <div id="map"></div>
+      <div class="plan-title" id="planTitle">AREA_001<small>Plano de ubicación y delimitación</small></div>
+      <div class="north" id="northBox"><div>N</div><div class="arrow">↑</div></div>
+      <div class="zoom-hud" id="zoomHud"><b>Zoom:</b> <span id="zoomNow">-</span> / <span id="zoomMax">22</span><br><small id="zoomQuality">Satélite listo</small><div class="zoom-bar"><div class="zoom-fill" id="zoomFill"></div></div></div>
+      <div class="legend" id="legendBox"><span class="sw" id="legendSw"></span>Polígono del área<br><small id="legendInfo">Área: 0.00 m² · Perímetro: 0.00 m</small></div>
+      <div class="scale-note" id="scaleBox">
+        <div class="scale-title">ESCALA GRÁFICA</div>
+        <div class="scale-values"><span>0</span><span id="scaleMid">25</span><span id="scaleEnd">50 m</span></div>
+        <div class="scale-gis" id="scaleGis"><span></span><span></span><span></span><span></span></div>
+        <div class="scale-ratio" id="scaleRatio">Escala 1:750</div>
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+</main>
+</div>
+
+<script>
+let map,layers={},activeLayer=null,parcelLayer=null,outerLayer=null,pointLayer=null,labelLayer=null,distanceLayer=null,currentRows=[],currentArea=0,currentPer=0;
+const profiles={
+ "Topografía":{line:"#216EA3",fill:"#216EA3"},
+ "SUNARP":{line:"#1f2937",fill:"#64748b"},
+ "MTC":{line:"#d97706",fill:"#f59e0b"},
+ "Minería":{line:"#7c3aed",fill:"#8b5cf6"},
+ "Geología":{line:"#15803d",fill:"#22c55e"}
+};
+function init(){
+ document.getElementById("dateBox").value=new Date().toLocaleDateString("es-PE");
+ map=L.map("map",{zoomControl:true,preferCanvas:true,maxZoom:24,zoomSnap:.25,zoomDelta:.5,wheelPxPerZoomLevel:55}).setView([-12.05,-77.04],16);
+ layers.osm=L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:24,maxNativeZoom:19,crossOrigin:true,attribution:""});
+ layers.sat=L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",{maxZoom:24,maxNativeZoom:19,crossOrigin:true,attribution:""});
+ layers.gxyz=L.tileLayer("https://mt1.google.com/vt/lyrs=s&x={x}&y={y}&z={z}",{maxZoom:24,maxNativeZoom:21,crossOrigin:true,attribution:""});
+ layers.gy=L.tileLayer("https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}",{maxZoom:24,maxNativeZoom:21,crossOrigin:true,attribution:""});
+ layers.gr=L.tileLayer("https://mt1.google.com/vt/lyrs=r&x={x}&y={y}&z={z}",{maxZoom:24,maxNativeZoom:21,crossOrigin:true,attribution:""});
+ layers.gt=L.tileLayer("https://mt1.google.com/vt/lyrs=t&x={x}&y={y}&z={z}",{maxZoom:24,maxNativeZoom:21,crossOrigin:true,attribution:""});
+ layers.gh=L.tileLayer("https://mt1.google.com/vt/lyrs=h&x={x}&y={y}&z={z}",{maxZoom:24,maxNativeZoom:21,crossOrigin:true,attribution:""});
+ layers.topo=L.tileLayer("https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png",{maxZoom:24,maxNativeZoom:17,crossOrigin:true,attribution:""});
+ activeLayer=layers.gxyz.addTo(map);
+ map.on("zoomend moveend",()=>{refreshLabels();updateZoomHud();updateScaleBar();cleanMapTitleNoise();});
+ syncFillMode();generateParcel();updateZoomHud();bindRealtimeUpdates();
+}
+function setupProj(){proj4.defs("EPSG:32717","+proj=utm +zone=17 +south +datum=WGS84 +units=m +no_defs");proj4.defs("EPSG:32718","+proj=utm +zone=18 +south +datum=WGS84 +units=m +no_defs");proj4.defs("EPSG:32719","+proj=utm +zone=19 +south +datum=WGS84 +units=m +no_defs")}
+function epsgCode(){return"EPSG:"+document.getElementById("zone").value}
+function toLatLng(r){const p=proj4(epsgCode(),"EPSG:4326",[r.e,r.n]);return[p[1],p[0]]}
+function letterName(i){let s="",n=i;do{s=String.fromCharCode(65+(n%26))+s;n=Math.floor(n/26)-1}while(n>=0);return s}
+function parseCoords(){const raw=document.getElementById("coordInput").value.trim().split(/\n+/).map(x=>x.trim()).filter(Boolean),rows=[];raw.forEach((line,i)=>{let parts=line.replace(/;/g,",").replace(/\t/g,",").split(",").map(x=>x.trim()).filter(Boolean);if(parts.length<3)parts=line.split(/\s+/).filter(Boolean);let name,e,n;if(parts.length>=3&&isNaN(Number(parts[0]))){name=parts[0];e=parseFloat(normalizeNumberText(parts[1]));n=parseFloat(normalizeNumberText(parts[2]))}else{name=letterName(i);e=parseFloat(normalizeNumberText(parts[0]));n=parseFloat(normalizeNumberText(parts[1]))}if(Number.isFinite(e)&&Number.isFinite(n))rows.push({name,e,n})});return rows}
+function getAreaDecimals(){return Math.max(0,Math.min(6,parseInt(document.getElementById("areaDecimals")?.value ?? 2)));}
+function getPerDecimals(){return Math.max(0,Math.min(6,parseInt(document.getElementById("perDecimals")?.value ?? 2)));}
+function fmtNumber(v,dec=2){
+ return Number(v).toLocaleString("es-PE",{minimumFractionDigits:dec,maximumFractionDigits:dec});
+}
+function normalizeNumberText(s){
+ // Acepta 500000.123 o 500000,123 cuando viene con separador claro.
+ if(typeof s!=="string") return s;
+ s=s.trim();
+ if(/^\d+,\d+$/.test(s)) return s.replace(",",".");
+ return s;
+}
+
+function dist(a,b){return Math.hypot(b.e-a.e,b.n-a.n)}
+function areaShoelace(rows){
+ // Área plana UTM por fórmula de Gauss/Shoelace, equivalente al área 2D de AutoCAD si las coordenadas son UTM.
+ // Se centra el cálculo para reducir error numérico con coordenadas Norte grandes.
+ const ox=rows.reduce((s,r)=>s+r.e,0)/rows.length;
+ const oy=rows.reduce((s,r)=>s+r.n,0)/rows.length;
+ let sum=0, c=0;
+ for(let i=0;i<rows.length;i++){
+   const a=rows[i], b=rows[(i+1)%rows.length];
+   const term=(a.e-ox)*(b.n-oy)-(b.e-ox)*(a.n-oy);
+   const y=term-c, t=sum+y;
+   c=(t-sum)-y;
+   sum=t;
+ }
+ return Math.abs(sum)/2;
+}
+function signedArea(rows){
+ const ox=rows.reduce((s,r)=>s+r.e,0)/rows.length;
+ const oy=rows.reduce((s,r)=>s+r.n,0)/rows.length;
+ let sum=0;
+ for(let i=0;i<rows.length;i++){
+   const a=rows[i], b=rows[(i+1)%rows.length];
+   sum+=(a.e-ox)*(b.n-oy)-(b.e-ox)*(a.n-oy);
+ }
+ return sum/2;
+}
+function centroid(rows){let x=0,y=0;rows.forEach(r=>{x+=r.e;y+=r.n});return {e:x/rows.length,n:y/rows.length}}
+function dashArray(){const t=document.getElementById("lineType").value,w=parseFloat(document.getElementById("lineWeight").value)||4;if(t==="dash")return `${w*4},${w*2}`;if(t==="dot")return `${w},${w*2}`;if(t==="dashdot")return `${w*4},${w*1.5},${w},${w*1.5}`;return null}
+function generateParcel(){
+ setupProj();const rows=parseCoords();if(rows.length<3){setStatus("Necesitas mínimo 3 coordenadas válidas.",true);return}
+ currentRows=rows;[parcelLayer,outerLayer,pointLayer,labelLayer,distanceLayer].forEach(l=>{if(l)map.removeLayer(l)});
+ pointLayer=L.layerGroup().addTo(map);labelLayer=L.layerGroup().addTo(map);distanceLayer=L.layerGroup().addTo(map);
+ const latlngs=rows.map(toLatLng),lineColor=document.getElementById("lineColor").value,fillColor=document.getElementById("fillColor").value,fillOpacity=parseFloat(document.getElementById("fillOpacity").value)||0.18,w=parseFloat(document.getElementById("lineWeight").value)||4,t=document.getElementById("lineType").value;
+ if(t==="double"){outerLayer=L.polygon(latlngs,{color:"#ffffff",weight:w+5,fill:false,opacity:.95}).addTo(map)}
+ const fillMode=document.getElementById("fillMode")?.value || "solid";
+ const hasFill = fillMode!=="none" && fillOpacity>0;
+ parcelLayer=L.polygon(latlngs,{
+   color:lineColor,
+   weight:w,
+   fill:hasFill,
+   fillColor:fillColor,
+   fillOpacity:hasFill ? fillOpacity : 0,
+   dashArray:dashArray(),
+   interactive:true
+ }).addTo(map);
+ currentArea=areaShoelace(rows);currentPer=rows.reduce((a,_,i)=>a+dist(rows[i],rows[(i+1)%rows.length]),0);
+ document.getElementById("planTitle").innerHTML=`${document.getElementById("areaName").value||"AREA_001"}<small>${document.getElementById("projectName").value||"Plano de ubicación y delimitación"}</small>`;
+ document.getElementById("legendSw").style.borderColor=lineColor;const legendFill=(document.getElementById("fillMode")?.value==="none" || fillOpacity<=0) ? "transparent" : fillColor+"33";
+ document.getElementById("legendSw").style.background=legendFill;
+ document.getElementById("legendInfo").textContent=`Área: ${fmtNumber(currentArea,getAreaDecimals())} m² · Perímetro: ${fmtNumber(currentPer,getPerDecimals())} m`;
+ refreshOverlays();setBaseMap();fitParcel();refreshLabels();updateScaleBar();cleanMapTitleNoise();
+ setStatus(`Plano generado: ${rows.length} vértices · área ${fmtNumber(currentArea,getAreaDecimals())} m² · ${(currentArea/10000).toFixed(6)} ha · perímetro ${fmtNumber(currentPer,getPerDecimals())} m.`);
+}
+function fitParcel(){
+ if(parcelLayer){
+  const p=parseInt(document.getElementById("fitPadding").value||18);
+  map.fitBounds(parcelLayer.getBounds(),{padding:[p,p],maxZoom:23});
+  setTimeout(()=>{refreshLabels();updateZoomHud();},260);
+ }
+}
+function zoomToParcelMax(){
+ if(!parcelLayer)return;
+ const c=parcelLayer.getBounds().getCenter();
+ map.setView(c, Math.min(23, Math.max(map.getZoom()+2, 20)));
+ setTimeout(()=>{refreshLabels();updateZoomHud();},260);
+}
+function forceSatelliteOverZoom(){
+ if(!parcelLayer)return;
+ if(!["sat","gxyz","gy","gr","gt","gh"].includes(document.getElementById("baseMap").value)){
+   document.getElementById("baseMap").value="sat";
+   setBaseMap();
+ }
+ const c=parcelLayer.getBounds().getCenter();
+ map.setView(c,24);
+ setTimeout(()=>{refreshLabels();updateZoomHud();setStatus("Sobre-zoom satelital activado: el mapa se mantiene, pero el detalle es ampliación digital.");},320);
+}
+function polygonPixelSize(){
+ if(!currentRows.length)return {w:999,h:999,min:999};
+ const pts=currentRows.map(r=>map.latLngToLayerPoint(toLatLng(r)));
+ const xs=pts.map(p=>p.x), ys=pts.map(p=>p.y);
+ const w=Math.max(...xs)-Math.min(...xs), h=Math.max(...ys)-Math.min(...ys);
+ return {w,h,min:Math.min(w,h)};
+}
+function fontByZoom(base=12, kind="normal"){
+ const mode=document.getElementById("labelScale").value;
+ if(mode==="small")return base-2;
+ if(mode==="normal")return base;
+ if(mode==="large")return base+3;
+ const s=polygonPixelSize();
+ let factor=1;
+ if(s.min<90) factor=.46;
+ else if(s.min<130) factor=.56;
+ else if(s.min<190) factor=.68;
+ else if(s.min<280) factor=.95;
+ else factor=1.08;
+ if(kind==="center" && s.min<210) factor*=.68;
+ if(kind==="dist" && s.min<210) factor*=.62;
+ return Math.max(7, Math.min(base+5, base*factor));
+}
+function refreshLabels(){
+ if(!currentRows.length)return;
+ if(pointLayer)pointLayer.clearLayers(); if(labelLayer)labelLayer.clearLayers(); if(distanceLayer)distanceLayer.clearLayers();
+ const rows=currentRows, latlngs=rows.map(toLatLng), lineColor=document.getElementById("lineColor").value;
+ const pxSize=polygonPixelSize();
+ const compact=pxSize.min<210; document.getElementById("map").classList.toggle("compact-label", compact);
+ const vf=fontByZoom(11,"vertex"), df=fontByZoom(9,"dist"), cf=fontByZoom(13,"center");
+ const extra=parseFloat(document.getElementById("labelOffset").value)||0;
+ if(document.getElementById("showVertices").checked){
+   rows.forEach((r,i)=>{
+    const ll=latlngs[i];
+    L.circleMarker(ll,{radius:Math.max(4, vf*.34),color:"#0f172a",fillColor:"#fff",fillOpacity:1,weight:2}).addTo(pointLayer);
+    L.tooltip({permanent:true,direction:"center",className:"vertex-label",offset:[0,-(compact?6:10+extra)]})
+      .setLatLng(ll).setContent(`<span style="font-size:${vf}px">${r.name}</span>`).addTo(labelLayer);
+   });
+ }
+ if(document.getElementById("showCenter").checked){
+   const c=centroid(rows), cll=toLatLng(c);
+   L.tooltip({permanent:true,direction:"center",className:"center-label"})
+    .setLatLng(cll)
+    .setContent(compact
+    ? `<div style="font-size:${cf+1}px;color:${lineColor}">${document.getElementById("areaName").value||"AREA"}</div><div style="font-size:${cf}px">${(currentArea/10000).toFixed(6)} ha</div><div style="font-size:${Math.max(8,cf-3)}px">P=${fmtNumber(currentPer,getPerDecimals())} m</div>`
+    : `<div style="font-size:${cf+1}px;color:${lineColor}">${document.getElementById("areaName").value||"AREA"}</div><div style="font-size:${cf}px">${fmtNumber(currentArea,getAreaDecimals())} m²</div><div style="font-size:${Math.max(10,cf-3)}px">${(currentArea/10000).toFixed(6)} ha · P=${fmtNumber(currentPer,getPerDecimals())} m</div>`)
+    .addTo(labelLayer);
+ }
+ if(document.getElementById("showDist").checked){
+   rows.forEach((r,i)=>{
+    const j=(i+1)%rows.length;
+    const p1=map.latLngToLayerPoint(latlngs[i]), p2=map.latLngToLayerPoint(latlngs[j]);
+    let angle=Math.atan2(p2.y-p1.y,p2.x-p1.x)*180/Math.PI;
+    if(angle>90||angle<-90)angle+=180;
+    const edgePx=Math.hypot(p2.x-p1.x,p2.y-p1.y);
+    if(edgePx<42) return;
+    const mid=map.layerPointToLatLng(L.point((p1.x+p2.x)/2,(p1.y+p2.y)/2));
+    const labelText=edgePx<72 ? dist(rows[i],rows[j]).toFixed(0)+" m" : dist(rows[i],rows[j]).toFixed(2)+" m";
+    const icon=L.divIcon({
+      className:"",
+      html:`<div class="dist-marker" style="font-size:${df}px;transform:translate(-50%,-50%) rotate(${angle}deg);border-color:${lineColor};">${labelText}</div>`,
+      iconSize:[1,1],iconAnchor:[0,0]
+    });
+    L.marker(mid,{icon,interactive:false}).addTo(distanceLayer);
+   });
+ }
+}
+function setBaseMap(){
+ const type=document.getElementById("baseMap").value;
+ document.getElementById("blankCanvas").style.display=type==="blank"?"block":"none";
+ if(activeLayer){map.removeLayer(activeLayer);activeLayer=null}
+ if(type!=="blank")activeLayer=layers[type].addTo(map);
+ updateZoomHud();
+}
+function updateZoomHud(){
+ const type=document.getElementById("baseMap").value;
+ const z=map.getZoom();
+ let max=22, native=19, label="Zoom útil normal";
+ if(type==="sat"){max=24;native=19;label=z<=17?"Esri nítido":(z<=19?"Esri máximo nativo aprox.":"Sobre-zoom digital");}
+ if(["gxyz","gy","gr","gt","gh"].includes(type)){max=24;native=21;label=z<=19?"Google nítido":(z<=21?"Google máximo aprox.":"Sobre-zoom digital");}
+ if(type==="osm"){max=24;native=19;label=z<=19?"Mapa base nítido":"Sobre-zoom digital";}
+ if(type==="topo"){max=24;native=17;label=z<=17?"Topográfico disponible":"Sobre-zoom topográfico";}
+ if(type==="blank"){max=24;native=24;label="Fondo técnico sin mapa";}
+ document.getElementById("zoomNow").textContent=z;
+ document.getElementById("zoomMax").textContent=max;
+ document.getElementById("zoomQuality").textContent=label;
+ document.getElementById("zoomFill").style.width=Math.min(100,(z/max)*100)+"%";
+}
+function applyProfile(){const p=profiles[document.getElementById("profile").value];document.getElementById("lineColor").value=p.line;document.getElementById("fillColor").value=p.fill;generateParcel()}
+function setColors(line,fill){document.getElementById("lineColor").value=line;document.getElementById("fillColor").value=fill;generateParcel()}
+function toggleTheme(){document.body.classList.toggle("dark");setTimeout(()=>map.invalidateSize(),200)}
+function refreshOverlays(){document.getElementById("northBox").style.display=document.getElementById("showNorth").checked?"block":"none";document.getElementById("legendBox").style.display=document.getElementById("showLegend").checked?"block":"none";document.getElementById("scaleBox").style.display=document.getElementById("showScale").checked?"block":"none"}
+function loadExample(){document.getElementById("areaName").value="AREA_001";document.getElementById("projectName").value="Levantamiento topográfico para informe técnico";document.getElementById("coordInput").value=`A,500000,8500000\nB,500049,8500020\nC,500105,8500060\nD,500090,8500103\nE,500010,8500080`;generateParcel()}
+function setStatus(msg,bad=false){const el=document.getElementById("status");el.textContent=msg;el.style.color=bad?"var(--danger)":"var(--muted)"}
+async function renderCapture(scale=2){refreshLabels();await new Promise(r=>setTimeout(r,750));return await html2canvas(document.getElementById("captureArea"),{scale,useCORS:true,allowTaint:true,backgroundColor:"#ffffff",logging:false})}
+async function copyCapture(){try{const canvas=await renderCapture(2);canvas.toBlob(async blob=>{await navigator.clipboard.write([new ClipboardItem({"image/png":blob})]);setStatus("Plano copiado al portapapeles. Pega con Ctrl+V en Word.")})}catch(e){setStatus("El navegador no permitió copiar imagen. Usa PNG HD.",true)}}
+async function downloadPNG(scale=1){const canvas=await renderCapture(scale===2?3:2),a=document.createElement("a");a.download=`${document.getElementById("areaName").value||"REVO_PARCEL"}_${scale===2?"4K":"HD"}.png`;a.href=canvas.toDataURL("image/png");a.click();setStatus("PNG del plano generado correctamente.")}
+function cleanMapTitleNoise(){
+ const title=document.getElementById("planTitle");
+ if(title){
+   const area=document.getElementById("areaName").value||"AREA_001";
+   const proj=document.getElementById("projectName").value||"Plano de ubicación y delimitación";
+   title.innerHTML=`${area}<small>${proj}</small>`;
+ }
+ document.querySelectorAll(".leaflet-control-attribution").forEach(e=>e.style.display="none");
+}
+
+function metersPerPixel(){
+ const lat=map.getCenter().lat*Math.PI/180;
+ return 156543.03392*Math.cos(lat)/Math.pow(2,map.getZoom());
+}
+function niceDistance(m){
+ const vals=[1,2,5,10,20,25,50,100,200,250,500,1000,2000,5000,10000];
+ for(const v of vals){if(m<=v)return v}
+ return Math.ceil(m/10000)*10000;
+}
+function updateScaleBar(){
+ const box=document.getElementById("scaleBox");
+ if(!box || box.style.display==="none")return;
+ const n=parseFloat(document.getElementById("targetScale")?.value || 750);
+ const ratio=Number.isFinite(n)&&n>0?n:750;
+ const desiredMeters=niceDistance(ratio*0.08); 
+ const end=desiredMeters;
+ const mid=end/2;
+ document.getElementById("scaleMid").textContent=mid>=1000?(mid/1000)+" km":mid+"";
+ document.getElementById("scaleEnd").textContent=end>=1000?(end/1000)+" km":end+" m";
+ document.getElementById("scaleRatio").textContent="Escala 1:"+Math.round(ratio).toLocaleString("es-PE");
+}
+function applyTargetScale(){
+ const n=parseFloat(document.getElementById("targetScale").value);
+ if(!Number.isFinite(n)||n<=0){setStatus("Escala inválida.",true);return}
+ const lat=(parcelLayer?parcelLayer.getBounds().getCenter().lat:map.getCenter().lat)*Math.PI/180;
+ const zoom=Math.log2((156543.03392*Math.cos(lat)*96/0.0254)/n);
+ const z=Math.max(1,Math.min(24,zoom));
+ const c=parcelLayer?parcelLayer.getBounds().getCenter():map.getCenter();
+ map.setView(c,z);
+ setTimeout(()=>{refreshLabels();updateScaleBar();updateZoomHud();cleanMapTitleNoise();setStatus("Escala de captura aplicada: 1:"+Math.round(n).toLocaleString("es-PE"));},300);
+}
+
+function applyFillPreset(){
+ const v=document.getElementById("fillPreset").value;
+ if(v==="")return;
+ document.getElementById("fillOpacity").value=v;
+ if(parseFloat(v)<=0){
+   document.getElementById("fillMode").value="none";
+ }else{
+   document.getElementById("fillMode").value="solid";
+ }
+ generateParcel();
+}
+function syncFillMode(){
+ const op=parseFloat(document.getElementById("fillOpacity")?.value || 0);
+ if(op<=0 && document.getElementById("fillMode")) document.getElementById("fillMode").value="none";
+ if(op>0 && document.getElementById("fillMode") && document.getElementById("fillMode").value==="none"){
+   // respeta si el usuario eligió sin relleno, no fuerza color
+ }
+}
+
+let autoTimer=null;
+function autoUpdate(reason=""){
+ clearTimeout(autoTimer);
+ autoTimer=setTimeout(()=>{
+   try{
+     generateParcel();
+     setStatus("Actualizado automáticamente" + (reason ? ": " + reason : "") + ".");
+   }catch(e){
+     setStatus("No se pudo actualizar automáticamente. Revisa coordenadas o configuración.", true);
+   }
+ },220);
+}
+function autoStyleUpdate(reason=""){
+ clearTimeout(autoTimer);
+ autoTimer=setTimeout(()=>{
+   try{
+     if(currentRows && currentRows.length>=3){ generateParcel(); }
+     else { refreshLabels(); refreshOverlays(); updateScaleBar(); cleanMapTitleNoise(); }
+     setStatus("Cambio aplicado en tiempo real" + (reason ? ": " + reason : "") + ".");
+   }catch(e){
+     setStatus("No se pudo aplicar el cambio.", true);
+   }
+ },120);
+}
+function bindRealtimeUpdates(){
+ const regenIds=[
+  "coordInput","areaName","projectName","zone","profile",
+  "baseMap","lineColor","fillColor","fillMode","fillPreset","lineType","lineWeight","fillOpacity",
+  "fitPadding","labelOffset","areaDecimals","perDecimals"
+ ];
+ regenIds.forEach(id=>{
+   const el=document.getElementById(id);
+   if(!el)return;
+   const ev=(el.tagName==="TEXTAREA" || el.tagName==="INPUT") ? "input" : "change";
+   el.addEventListener(ev,()=>autoUpdate(id));
+   el.addEventListener("change",()=>autoUpdate(id));
+ });
+ const liveIds=["labelScale","showDist","showCenter","showVertices","showNorth","showLegend","showScale"];
+ liveIds.forEach(id=>{
+   const el=document.getElementById(id);
+   if(!el)return;
+   el.addEventListener("input",()=>autoStyleUpdate(id));
+   el.addEventListener("change",()=>autoStyleUpdate(id));
+ });
+ const scaleEl=document.getElementById("targetScale");
+ if(scaleEl){
+   scaleEl.addEventListener("input",()=>{clearTimeout(autoTimer);autoTimer=setTimeout(()=>applyTargetScale(),350);});
+   scaleEl.addEventListener("change",()=>applyTargetScale());
+ }
+}
+
+init();
+</script>
+</body>
+</html>
